@@ -123,7 +123,7 @@ html,body{min-width:0!important;width:100%!important;overflow-x:hidden!important
 <div class="resource-nav" aria-label="Featured career resources"><div class="ticker-track"><div class="ticker-group"><a href="#currency" data-page-link="currency" data-i18n="navConversion">Conversion</a><b>•</b><a href="#salary" data-page-link="salary" data-i18n="navSalary">Salary</a><b>•</b><a href="#living" data-page-link="living" data-i18n="navLiving">Living cost</a><b>•</b><a href="#articles" data-page-link="articles" data-i18n="navArticles">Articles</a><b>•</b><a href="#ai-tools" data-page-link="ai-tools" data-i18n="navAi">AI tools</a><b>•</b><a href="#visas" data-page-link="visas" data-i18n="navVisas">Visas</a><b>•</b></div><div class="ticker-group" aria-hidden="true"><a>Conversion</a><b>•</b><a>Salary</a><b>•</b><a>Living cost</a><b>•</b><a>Articles</a><b>•</b><a>AI tools</a><b>•</b><a>Visas</a><b>•</b></div></div></div>
 <div class="subnav"><div class="wrap"><a href="#home" data-page-link="home" data-i18n="navJobs">Offers</a><a href="#cv" data-page-link="cv" data-i18n="navCv">Free CV</a><a href="#currency" data-page-link="currency" data-i18n="navConversion">Conversion</a><a href="#salary" data-page-link="salary" data-i18n="navSalary">Salary</a><a href="#living" data-page-link="living" data-i18n="navLiving">Living cost</a><a href="#articles" data-page-link="articles" data-i18n="navArticles">Articles</a><a href="#ai-tools" data-page-link="ai-tools" data-i18n="navAi">AI tools</a><a href="#visas" data-page-link="visas" data-i18n="navVisas">Visas</a><a href="#admin" data-page-link="admin" data-i18n="admin">For employers</a></div></div>
 <main id="homeView">
-<section class="hero"><div class="wrap"><span class="eyebrow" data-i18n="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span><h1 data-i18n-html="heroTitle">Find work that <span>moves you forward.</span></h1><p class="lead" data-i18n="heroText">Discover opportunities, prepare with confidence, and take your next career step with Salma Jobs.</p><div class="job-search-panel"><div class="search-cell"><label data-i18n="searchWhat">WHAT ARE YOU LOOKING FOR?</label><input class="field" id="search" data-i18n-placeholder="searchPlaceholder" placeholder="Job title, skill or keyword"></div><div class="search-cell"><label data-i18n="searchWhere">WHERE?</label><input class="field" id="locationFilter" data-i18n-placeholder="locationPlaceholder" placeholder="City or country"></div><div class="search-cell"><label data-i18n="categoryLabel">Category</label><select class="field" id="categoryFilter"><option value="" data-i18n="allCategories">All categories</option><option>Technology and IT</option><option>Healthcare</option><option>Hospitality and tourism</option><option>Logistics and transport</option><option>Agriculture</option><option>Construction and skilled trades</option><option>Engineering</option><option>Administration and education</option><option>General labour</option></select></div><div class="search-cell"><label data-i18n="countryLabel">Country</label><select class="field" id="countryFilter"><option value="" data-i18n="allCountries">All countries</option><option>Morocco</option><option>France</option><option>Canada</option><option>United States</option><option>Australia</option><option>United Kingdom</option><option>Germany</option><option>Spain</option><option>Belgium</option><option>Netherlands</option><option>Austria</option><option>United Arab Emirates</option><option>Saudi Arabia</option><option>Qatar</option><option>International</option></select></div><button class="btn search-submit" id="searchSubmit" data-i18n="searchJobs">Search jobs →</button></div><p class="hero-note" data-i18n="freeNote">✓ Candidate access is free. No registration required.</p></div></section>
+<section class="hero"><div class="wrap"><h1 data-i18n-html="heroTitle">Find work that <span>moves you forward.</span></h1><div class="job-search-panel"><div class="search-cell"><label data-i18n="searchWhat">WHAT ARE YOU LOOKING FOR?</label><input class="field" id="search" data-i18n-placeholder="searchPlaceholder" placeholder="Job title, skill or keyword"></div><div class="search-cell"><label data-i18n="searchWhere">WHERE?</label><input class="field" id="locationFilter" data-i18n-placeholder="locationPlaceholder" placeholder="City or country"></div><div class="search-cell"><label data-i18n="categoryLabel">Category</label><select class="field" id="categoryFilter"><option value="" data-i18n="allCategories">All categories</option><option>Technology and IT</option><option>Healthcare</option><option>Hospitality and tourism</option><option>Logistics and transport</option><option>Agriculture</option><option>Construction and skilled trades</option><option>Engineering</option><option>Administration and education</option><option>General labour</option></select></div><div class="search-cell"><label data-i18n="countryLabel">Country</label><select class="field" id="countryFilter"><option value="" data-i18n="allCountries">All countries</option><option>Morocco</option><option>France</option><option>Canada</option><option>United States</option><option>Australia</option><option>United Kingdom</option><option>Germany</option><option>Spain</option><option>Belgium</option><option>Netherlands</option><option>Austria</option><option>United Arab Emirates</option><option>Saudi Arabia</option><option>Qatar</option><option>International</option></select></div><button class="btn search-submit" id="searchSubmit" data-i18n="searchJobs">Search jobs →</button></div><p class="hero-note" data-i18n="freeNote">✓ Candidate access is free. No registration required.</p></div></section>
 <section class="section" id="jobs" style="background:#fff"><div class="wrap"><div class="section-head"><div><span class="eyebrow" data-i18n="nextStep">THE NEXT STEP</span><h2 data-i18n="jobsTitle">Available opportunities</h2></div><a class="all-jobs" href="#jobs" data-i18n="allOpportunities">All opportunities →</a></div><div class="ad-slot jobs-top-ad"><strong data-i18n="advertisement">ADVERTISEMENT</strong><span data-i18n="adReserved">Ad space reserved · Responsive banner</span></div><div class="jobs" id="jobList"><div class="empty" data-i18n="loading">Loading opportunities…</div></div><nav class="job-pagination" id="jobPagination" aria-label="Job pages"></nav><div class="ad-slot jobs-bottom-ad"><strong data-i18n="advertisement">ADVERTISEMENT</strong><span data-i18n="adReserved">Ad space reserved · Responsive banner</span></div></div></section><section class="section page-section" data-page="currency" id="currency"><div class="wrap"><div class="section-head"><div><h2>Conversion Center</h2><p class="sub">Live currency exchange, weights, measurements and document conversion.</p></div></div>
 <div class="converter-tabs"><button class="active" data-converter-tab="currency">Currencies</button><button data-converter-tab="units">Weights & units</button><button data-converter-tab="files">PDF & files</button></div>
 <div class="converter-pane active" data-converter-pane="currency"><div class="calc-card"><div class="converter-heading"><div><h3>Latest currency reference rates</h3><p class="sub">Reference rates from Frankfurter (ECB data where available).</p></div><span class="live-label">LATEST RATES</span></div><div class="currency-grid"><div><label>Amount</label><input class="field" id="currencyAmount" type="number" min="0" value="100"></div><div><label>From</label><select class="field" id="currencyFrom"></select></div><button class="swap-currencies" id="swapCurrencies" type="button">⇄</button><div><label>To</label><select class="field" id="currencyTo"></select></div></div><div class="currency-result"><span id="currencyResultLabel">100 EUR =</span><strong id="currencyResult">Loading rates…</strong><small id="currencyRateMeta"></small></div><div class="converter-actions"><button class="btn" id="convertCurrency">Convert</button><button class="btn ghost" id="refreshCurrency">Refresh rates</button></div><p class="sub">Indicative reference rates, not guaranteed bank or cash-exchange prices. Provider coverage varies by currency.</p></div></div>
@@ -228,7 +228,7 @@ window.addEventListener("popstate",routeFromHash);
 let currentJobPage=1,totalJobPages=1,totalJobResults=0,jobRequestId=0,jobSearchTimer=null;
 function getFavoriteJobs(){try{return JSON.parse(localStorage.getItem("salma-favorite-jobs")||"[]")}catch(e){return []}}
 function toggleFavoriteJob(id){const saved=getFavoriteJobs(),next=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];try{localStorage.setItem("salma-favorite-jobs",JSON.stringify(next))}catch(e){}renderJobs()}
-function renderJobs(){$("jobList").innerHTML=jobs.length?jobs.map(j=>\`<article class="job"><div class="job-top"><div><h3>\${safe(local(j.title))}</h3><div class="company">\${safe(j.employer_name)}</div></div>\${j.featured?'<span class="pill">★ Featured</span>':""}<button class="favorite-btn" type="button" data-job-favorite="\${safe(j.id)}" aria-label="Save job" title="Save job">\${getFavoriteJobs().includes(j.id)?"♥":"♡"}</button></div><div class="job-meta"><span>⌖ \${safe(j.location)}, \${safe(j.country)}</span><span>· \${safe(j.category)}</span><span>· \${safe(tr("type_"+j.employment_type))}</span><span>· \${safe(tr("mode_"+j.work_mode))}</span></div>\${j.salary_text?'<strong>'+safe(j.salary_text)+'</strong>':""}<div class="job-desc">\${safe(local(j.description)).slice(0,260)}\${local(j.description).length>260?"…":""}</div><div class="job-foot"><small class="company">\${new Date(j.created_at).toLocaleDateString(lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US")}</small><a class="btn" href="mailto:\${encodeURIComponent(j.application_email)}?subject=\${encodeURIComponent(local(j.title)+" — Salma Jobs application")}">\${safe(tr("apply"))}</a></div></article>\`).join(""):'<div class="empty">'+safe(tr("noJobs"))+'</div>';renderJobPagination()}
+function renderJobs(){$("jobList").innerHTML=jobs.length?jobs.map(j=>\`<article class="job"><div class="job-top"><div><h3>\${safe(local(j.title))}</h3><div class="company">\${safe(j.employer_name)}</div></div>\${j.featured?'<span class="pill">★ Featured</span>':""}<button class="favorite-btn" type="button" data-job-favorite="\${safe(j.id)}" aria-label="Save job" title="Save job">\${getFavoriteJobs().includes(j.id)?"♥":"♡"}</button></div><div class="job-meta"><span>⌖ \${safe(j.location)}, \${safe(j.country)}</span><span>· \${safe(j.category)}</span><span>· \${safe(tr("type_"+j.employment_type))}</span><span>· \${safe(tr("mode_"+j.work_mode))}</span></div>\${j.salary_text?'<strong>'+safe(j.salary_text)+'</strong>':""}<div class="job-desc">\${safe(local(j.description)).slice(0,260)}\${local(j.description).length>260?"…":""}</div><div class="job-foot"><small class="company">\${new Date(j.created_at).toLocaleDateString(lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US")}</small><a class="btn" href="mailto:\${encodeURIComponent(j.application_email)}?subject=\${encodeURIComponent(local(j.title))}">\${safe(tr("apply"))}</a></div></article>\`).join(""):'<div class="empty">'+safe(tr("noJobs"))+'</div>';renderJobPagination()}
 function renderJobPagination(){const el=$("jobPagination");if(!el)return;if(totalJobResults<=20){el.innerHTML="";return}const pages=Math.max(1,totalJobPages),start=Math.max(1,Math.min(currentJobPage-2,pages-4)),end=Math.min(pages,start+4);let html='<button class="page-btn" data-job-page="'+(currentJobPage-1)+'" '+(currentJobPage===1?'disabled':'')+' aria-label="Previous page">‹</button>';for(let p=start;p<=end;p++)html+='<button class="page-btn '+(p===currentJobPage?'active':'')+'" data-job-page="'+p+'" '+(p===currentJobPage?'aria-current="page"':'')+'>'+p+'</button>';html+='<button class="page-btn" data-job-page="'+(currentJobPage+1)+'" '+(currentJobPage===pages?'disabled':'')+' aria-label="Next page">›</button><span class="page-count">'+currentJobPage+' / '+pages+' · '+totalJobResults+'</span>';el.innerHTML=html}
 async function loadJobs(resetPage=false){if(resetPage)currentJobPage=1;const requestId=++jobRequestId;$("jobList").style.opacity=".55";try{const params=new URLSearchParams({page:String(currentJobPage),q:$("search").value.trim(),location:$("locationFilter").value.trim(),country:$("countryFilter").value,category:$("categoryFilter").value});const r=await fetch("/api/jobs?"+params.toString());if(!r.ok)throw Error("jobs");const data=await r.json();if(requestId!==jobRequestId)return;jobs=Array.isArray(data.items)?data.items:[];totalJobResults=Number(data.total)||0;totalJobPages=Math.max(1,Math.ceil(totalJobResults/20));if(currentJobPage>totalJobPages){currentJobPage=totalJobPages;return loadJobs()}renderJobs()}catch(e){if(requestId===jobRequestId){$("jobList").innerHTML='<div class="empty">'+safe(tr("noJobs"))+'</div>';$("jobPagination").innerHTML=""}}finally{if(requestId===jobRequestId)$("jobList").style.opacity="1"}}
 function scheduleJobSearch(){clearTimeout(jobSearchTimer);jobSearchTimer=setTimeout(()=>loadJobs(true),300)}
@@ -277,30 +277,64 @@ $("year").textContent=new Date().getFullYear();setLang("en");routeFromHash();loa
 </script>
 <script id="jobs-loading-recovery">
 (function(){
-  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-  setTimeout(async function(){
-    var list=document.getElementById("jobList");
-    if(!list || !/loading\\s+opportunit/i.test(list.textContent||"")) return;
-    try{
-      var response=await fetch("/api/jobs?page=1",{cache:"no-store"});
-      if(!response.ok) throw new Error("HTTP "+response.status);
-      var data=await response.json(),items=Array.isArray(data.items)?data.items:[];
-      list.innerHTML=items.length?items.map(function(j){
-        var title=(j.title&& (j.title.en||j.title.fr||j.title.ar))||"Job opportunity";
-        var desc=(j.description&& (j.description.en||j.description.fr||j.description.ar))||"";
-        return '<article class="job"><div class="job-top"><div><h3>'+esc(title)+'</h3><div class="company">'+esc(j.employer_name)+'</div></div><button class="favorite-btn" type="button" aria-label="Save job" disabled>♡</button></div><div class="job-meta"><span>'+esc(j.location)+', '+esc(j.country)+'</span><span> · '+esc(j.category)+'</span></div>'+(j.salary_text?'<strong>'+esc(j.salary_text)+'</strong>':'')+'<div class="job-desc">'+esc(desc).slice(0,260)+'</div><div class="job-foot"><small class="company">'+esc(j.employment_type||"")+'</small><a class="btn" href="mailto:'+encodeURIComponent(j.application_email||"")+'?subject='+encodeURIComponent(title+" — Salma Jobs application")+'">Apply</a></div></article>';
-      }).join(""):'<div class="empty">No current opportunities were found.</div>';
-      var count=document.getElementById("jobPagination");
-      if(count) count.innerHTML='<span class="page-count">'+esc(data.total||items.length)+' opportunities · refresh to load all controls</span>';
-    }catch(error){
-      list.innerHTML='<div class="empty">We could not load opportunities. <button type="button" id="retryJobsLoad" class="btn">Try again</button></div>';
-      var retry=document.getElementById("retryJobsLoad");
-      if(retry) retry.addEventListener("click",function(){location.reload()});
-    }
-  },2200);
+ function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+ function draw(data,page){
+  var list=document.getElementById("jobList"),items=Array.isArray(data.items)?data.items:[];
+  list.innerHTML=items.length?items.map(function(j){
+   var title=(j.title&&(j.title.en||j.title.fr||j.title.ar))||"Job opportunity";
+   var desc=(j.description&&(j.description.en||j.description.fr||j.description.ar))||"";
+   return '<article class="job"><div class="job-top"><div><h3>'+esc(title)+'</h3><div class="company">'+esc(j.employer_name)+'</div></div><button class="favorite-btn" type="button" aria-label="Save job" disabled>♡</button></div><div class="job-meta"><span>'+esc(j.location)+', '+esc(j.country)+'</span><span> · '+esc(j.category)+'</span></div>'+(j.salary_text?'<strong>'+esc(j.salary_text)+'</strong>':'')+'<div class="job-desc">'+esc(desc).slice(0,260)+'</div><div class="job-foot"><small class="company">'+esc(j.employment_type||"")+'</small><a class="btn" href="mailto:'+encodeURIComponent(j.application_email||"")+'?subject='+encodeURIComponent(title)+'">Apply</a></div></article>';
+  }).join(""):'<div class="empty">No current opportunities were found.</div>';
+  var total=Number(data.total)||items.length,pages=Math.max(1,Math.ceil(total/20)),start=Math.max(1,Math.min(page-2,pages-4)),end=Math.min(pages,start+4),html='';
+  if(pages>1){html+='<button class="page-btn" data-fallback-page="'+(page-1)+'" '+(page===1?'disabled':'')+'>‹</button>';for(var p=start;p<=end;p++)html+='<button class="page-btn '+(p===page?'active':'')+'" data-fallback-page="'+p+'">'+p+'</button>';html+='<button class="page-btn" data-fallback-page="'+(page+1)+'" '+(page===pages?'disabled':'')+'>›</button>'}
+  html+='<span class="page-count">'+page+' / '+pages+' · '+total+' opportunities</span>';
+  document.getElementById("jobPagination").innerHTML=html;
+ }
+ async function fetchPage(page){
+  var params=new URLSearchParams({page:String(page),q:(document.getElementById("search")||{}).value||"",location:(document.getElementById("locationFilter")||{}).value||"",country:(document.getElementById("countryFilter")||{}).value||"",category:(document.getElementById("categoryFilter")||{}).value||""});
+  var response=await fetch("/api/jobs?"+params.toString(),{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);var data=await response.json();draw(data,page);
+ }
+ setTimeout(function(){
+  var list=document.getElementById("jobList");
+  if(!list||!/loading\\s+opportunit/i.test(list.textContent||""))return;
+  fetchPage(1).catch(function(){list.innerHTML='<div class="empty">We could not load opportunities. <button type="button" id="retryJobsLoad" class="btn">Try again</button></div>'});
+ },2200);
+ document.addEventListener("click",function(e){var b=e.target.closest("[data-fallback-page]");if(!b||b.disabled)return;var p=Number(b.dataset.fallbackPage);if(p<1)return;fetchPage(p).then(function(){document.getElementById("jobs").scrollIntoView({behavior:"smooth",block:"start"})}).catch(function(){})});
+ document.addEventListener("click",function(e){if(e.target.closest("#retryJobsLoad"))location.reload()});
 })();
 </script>
-<style>@media print{header,footer,.section-head,.panel-card>.form-grid,.panel-card>div:first-child,.panel-card>button,.panel-card>p{display:none!important}body{background:white}.cv-sheet{border:0;max-width:none;margin:0;padding:0}#cvView{display:block!important}.cv-sheet h2{break-after:avoid}}</style>
+<style id="salma-fixes">@media(max-width:760px){
+ .hero .eyebrow,.hero .lead{display:none!important}
+ .hero{padding:14px 0 15px!important}
+ .hero h1{font-size:25px!important;line-height:1.18!important;letter-spacing:-.5px!important;margin:4px 0 10px!important}
+ .actions .install-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:8px 11px!important;font-size:11px!important;min-height:34px!important}
+ .actions .explore-btn{display:none!important}
+ .site-header .nav{height:54px!important}
+ .mobile-bottom-nav{transition:transform .22s ease,opacity .22s ease!important;will-change:transform}
+ .mobile-bottom-nav.nav-hidden{transform:translateY(110%)!important;opacity:0!important;pointer-events:none!important}
+ .mobile-bottom-nav{min-height:48px!important}
+ .mobile-bottom-nav a,.mobile-nav-link{min-height:38px!important;gap:1px!important;font-size:8px!important}
+ .mobile-bottom-nav a span:first-child{font-size:17px!important}
+ .mobile-nav-link svg{width:18px!important;height:18px!important}
+}
+@media(min-width:761px){.hero .eyebrow,.hero .lead{display:none!important}.hero h1{font-size:34px!important}}
+.install-btn{display:inline-flex!important}
+</style>
+<script id="salma-nav-scroll">
+(function(){
+ var nav=document.querySelector(".mobile-bottom-nav");if(!nav)return;
+ var last=window.scrollY||0,scheduled=false;
+ window.addEventListener("scroll",function(){
+  if(scheduled)return;scheduled=true;
+  requestAnimationFrame(function(){var now=window.scrollY||0,delta=now-last;
+   if(now<80||delta<-5)nav.classList.remove("nav-hidden");
+   else if(delta>5)nav.classList.add("nav-hidden");
+   last=now;scheduled=false;
+  });
+ },{passive:true});
+})();
+</script>
+<style>@media print<style>@media print{header,footer,.section-head,.panel-card>.form-grid,.panel-card>div:first-child,.panel-card>button,.panel-card>p{display:none!important}body{background:white}.cv-sheet{border:0;max-width:none;margin:0;padding:0}#cvView{display:block!important}.cv-sheet h2{break-after:avoid}}</style>
 </body></html>`;
 
 export default {
