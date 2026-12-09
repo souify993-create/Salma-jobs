@@ -115,22 +115,19 @@ function local(obj){return obj?.[lang]||obj?.en||Object.values(obj||{})[0]||""}
 function show(view,updateHistory=true){
  const allowed=["home","cv","tools","currency","salary","living","articles","ai-tools","visas","about","admin"];
  if(!allowed.includes(view))view="home";
- // Keep the main container visible; the old version hid every resource page
- // because they are nested inside #homeView.
- $("homeView").style.display="block";
+ const main=$("homeView");
+ if(main)main.style.setProperty("display","block","important");
  const isHome=view==="home";
- const hero=document.querySelector("#homeView .hero");
- const jobsSection=$("jobs");
- if(hero)hero.style.display=isHome?"":"none";
- if(jobsSection)jobsSection.style.display=isHome?"":"none";
- document.querySelectorAll("#homeView .page-section").forEach(el=>{
-   el.style.display=el.dataset.page===view?"block":"none";
- });
- $("cvView").classList.toggle("active",view==="cv");
- $("adminView").classList.toggle("active",view==="admin");
+ const hero=document.querySelector("#homeView .hero"),jobsSection=$("jobs");
+ if(hero)hero.style.setProperty("display",isHome?"block":"none","important");
+ if(jobsSection)jobsSection.style.setProperty("display",isHome?"block":"none","important");
+ document.querySelectorAll("[data-page]").forEach(el=>el.style.setProperty("display",el.dataset.page===view?"block":"none","important"));
+ const cv=$("cvView"),admin=$("adminView");
+ if(cv){cv.classList.toggle("active",view==="cv");cv.style.setProperty("display",view==="cv"?"block":"none","important")}
+ if(admin){admin.classList.toggle("active",view==="admin");admin.style.setProperty("display",view==="admin"?"block":"none","important")}
  document.querySelectorAll("[data-page-link]").forEach(a=>a.classList.toggle("current",a.dataset.pageLink===view));
  if(updateHistory){const next="#"+view;if(location.hash!==next)history.pushState({page:view},"",next)}
- window.scrollTo({top:0,behavior:"auto"});
+ window.scrollTo(0,0);
 }
 function routeFromHash(){const v=(location.hash||"#home").slice(1);show(v,false)}
 window.addEventListener("popstate",routeFromHash);
@@ -147,7 +144,7 @@ function previewCv(){
 function money(n){return Number(n||0).toLocaleString(lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US",{maximumFractionDigits:2})}
 function compareOffers(){const ids=["offerSalaryA","offerCostA","offerSalaryB","offerCostB"];if(ids.some(id=>!$(id).value)){ $("offerResult").textContent=tr("enterFigures");return}const a=Number($("offerSalaryA").value)-Number($("offerCostA").value),b=Number($("offerSalaryB").value)-Number($("offerCostB").value);$("offerResult").textContent=tr("resultA")+" "+money(a)+" · "+tr("resultB")+" "+money(b)+". "+(a>b?tr("betterA"):b>a?tr("betterB"):tr("same"))}
 function calculateExpenseBreakdown(){const fields=["Rent","Food","Transport","Utilities","Other"];const sum=prefix=>fields.reduce((total,key)=>total+Math.max(0,Number($(prefix+key).value)||0),0);const a=sum("a"),b=sum("b");const aHas=fields.some(key=>$( "a"+key).value!==""),bHas=fields.some(key=>$( "b"+key).value!=="");if(aHas){$("budgetA").value=String(a);$("aTotal").textContent=tr("totalEstimateA").replace("—",money(a))}if(bHas){$("budgetB").value=String(b);$("bTotal").textContent=tr("totalEstimateB").replace("—",money(b))}compareLiving()}\nfunction calculateFx(){const amount=Number($("fxAmount").value)||0,rate=Number($("fxRate").value)||0;$("fxResult").textContent=amount+" × "+rate+" = "+(amount*rate).toLocaleString(undefined,{maximumFractionDigits:2})}\nfunction compareLiving(){if(!$("budgetA").value||!$("budgetB").value){$("livingResult").textContent=tr("enterBudgets");return}const a=Number($("budgetA").value),b=Number($("budgetB").value),ca=$("cityA").value.trim()||"City A",cb=$("cityB").value.trim()||"City B";$("livingResult").textContent=(a<b?ca:a>b?cb:tr("cityCostSame"))+(a===b?"":tr("cityCheaper"))+" · "+money(Math.min(a,b))+" / "+money(Math.max(a,b))}
-["offerSalaryA","offerCostA","offerSalaryB","offerCostB"].forEach(id=>$(id).addEventListener("input",compareOffers));["cityA","cityB","budgetA","budgetB"].forEach(id=>$(id).addEventListener("input",compareLiving));["fxAmount","fxRate"].forEach(id=>$(id).addEventListener("input",calculateFx));calculateFx();document.querySelectorAll(".expense-input").forEach(el=>el.addEventListener("input",calculateExpenseBreakdown));document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-lang]").forEach(x=>x.classList.toggle("active",x===b));setLang(b.dataset.lang)}));window.addEventListener("hashchange",routeFromHash);$("search").addEventListener("input",renderJobs);$("locationFilter").addEventListener("input",renderJobs);$("countryFilter").addEventListener("change",renderJobs);$("categoryFilter").addEventListener("change",renderJobs);$("searchSubmit").addEventListener("click",()=>{document.getElementById("jobs").scrollIntoView({behavior:"smooth"});renderJobs()});document.querySelectorAll("[data-page-link]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();show(a.dataset.pageLink)}));$("cvOpen").onclick=()=>show("cv");$("backHome1").onclick=$("backHome2").onclick=()=>show("home");$("loginBtn").onclick=login;$("saveJob").onclick=saveJob;$("logoutBtn").onclick=()=>{token=null;$("jobFormCard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("adminPassword").value=""};$("cvPreview").onclick=previewCv;$("cvPrint").onclick=()=>{previewCv();setTimeout(()=>window.print(),100)};
+["offerSalaryA","offerCostA","offerSalaryB","offerCostB"].forEach(id=>$(id).addEventListener("input",compareOffers));["cityA","cityB","budgetA","budgetB"].forEach(id=>$(id).addEventListener("input",compareLiving));["fxAmount","fxRate"].forEach(id=>$(id).addEventListener("input",calculateFx));calculateFx();document.querySelectorAll(".expense-input").forEach(el=>el.addEventListener("input",calculateExpenseBreakdown));document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-lang]").forEach(x=>x.classList.toggle("active",x===b));setLang(b.dataset.lang)}));window.addEventListener("hashchange",routeFromHash);$("search").addEventListener("input",renderJobs);$("locationFilter").addEventListener("input",renderJobs);$("countryFilter").addEventListener("change",renderJobs);$("categoryFilter").addEventListener("change",renderJobs);$("searchSubmit").addEventListener("click",()=>{document.getElementById("jobs").scrollIntoView({behavior:"smooth"});renderJobs()});document.addEventListener("click",e=>{const a=e.target.closest("[data-page-link]");if(!a)return;e.preventDefault();show(a.dataset.pageLink)});$("cvOpen").onclick=()=>show("cv");$("backHome1").onclick=$("backHome2").onclick=()=>show("home");$("loginBtn").onclick=login;$("saveJob").onclick=saveJob;$("logoutBtn").onclick=()=>{token=null;$("jobFormCard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("adminPassword").value=""};$("cvPreview").onclick=previewCv;$("cvPrint").onclick=()=>{previewCv();setTimeout(()=>window.print(),100)};
 $("year").textContent=new Date().getFullYear();setLang("en");routeFromHash();loadJobs();
 </script>
 <style>@media print{header,footer,.section-head,.panel-card>.form-grid,.panel-card>div:first-child,.panel-card>button,.panel-card>p{display:none!important}body{background:white}.cv-sheet{border:0;max-width:none;margin:0;padding:0}#cvView{display:block!important}.cv-sheet h2{break-after:avoid}}</style>
