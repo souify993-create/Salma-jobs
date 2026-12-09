@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://vbgfpwhvxgcyehmhmlpn.supabase.co";
 
-const html = String.raw\`<!doctype html>
+const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -48,7 +48,7 @@ $("adminNav").onclick=()=>show("admin");$("cvOpen").onclick=()=>show("cv");$("ba
 $("year").textContent=new Date().getFullYear();setLang("en");loadJobs();
 </script>
 <style>@media print{header,footer,.section-head,.panel-card>.form-grid,.panel-card>div:first-child,.panel-card>button,.panel-card>p{display:none!important}body{background:white}.cv-sheet{border:0;max-width:none;margin:0;padding:0}#cvView{display:block!important}.cv-sheet h2{break-after:avoid}}</style>
-</body></html>\`;
+</body></html>`;
 
 export default {
   async fetch(request, env) {
