@@ -298,58 +298,7 @@ async function loadCurrencies(){try{const r=await fetch("https://api.frankfurter
 async function convertMoney(){const n=Number($("currencyAmount").value)||0,f=$("currencyFrom").value,t=$("currencyTo").value;if(!f||!t)return;if(f===t){$("currencyResult").textContent=n+" "+t;$("currencyRateMeta").textContent="Same currency";return}try{$("currencyResult").textContent="Loading…";const r=await fetch("https://api.frankfurter.dev/v1/latest?base="+f+"&symbols="+t);if(!r.ok)throw Error();const d=await r.json(),rate=d.rates[t];$("currencyResultLabel").textContent=n+" "+f+" =";$("currencyResult").textContent=(n*rate).toLocaleString(undefined,{maximumFractionDigits:4})+" "+t;$("currencyRateMeta").textContent="1 "+f+" = "+rate+" "+t+" · Reference date "+d.date}catch(e){$("currencyResult").textContent="Pair unavailable";$("currencyRateMeta").textContent="Choose another currency pair."}}
 function downloadFile(data,name,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 async function pdfToOther(){const f=$("pdfInput").files[0];if(!f)return $("fileConvertStatus").textContent="Select a PDF first.";if(!window.pdfjsLib)return $("fileConvertStatus").textContent="PDF reader is loading; retry shortly.";try{const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,mode=$("pdfOutput").value;let out="";if(mode==="png"){for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),v=p.getViewport({scale:1.5}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="page-"+i+".png";a.click()}$("fileConvertStatus").textContent="Exported "+pdf.numPages+" page images.";return}for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),t=await p.getTextContent();out+="\\n\\n--- Page "+i+" ---\\n"+t.items.map(x=>x.str).join(" ")}if(mode==="txt")downloadFile(out,"converted.txt","text/plain");else if(mode==="doc")downloadFile("<html><meta charset='utf-8'><body><pre>"+safe(out)+"</pre>
-<style id="salma-pink-light-nav-and-page-titles">
-.mobile-bottom-nav{background:#fff4f8!important;border-top:1px solid #f0c7d8!important;box-shadow:0 -7px 24px rgba(174,72,117,.09)!important}
-.mobile-bottom-nav .mobile-nav-link{color:#98516f!important}
-.mobile-bottom-nav .mobile-nav-link.current,.mobile-bottom-nav .mobile-nav-link[aria-current="page"]{color:#c3477b!important;background:#fbe3ed!important;border-radius:12px!important}
-.mobile-bottom-nav svg{stroke:currentColor!important}
-.page-count{display:none!important}
-.page-section .section-head h2,#cvView .section-head h2,#adminView .section-head h2{font-size:25px!important;line-height:1.2!important;letter-spacing:-.45px!important}
-.page-section .section-head .sub,#cvView .section-head .sub,#adminView .section-head .sub{font-size:13px!important}
-.ai-group-title{font-size:19px;margin:30px 0 14px;color:#4d3541}
-.ai-tools-grid .resource-card{display:flex;flex-direction:column;align-items:flex-start;min-height:255px}
-.ai-tools-grid .resource-card p{margin:0 0 9px}
-.ai-tools-grid .resource-card .official-link{margin-top:auto;padding-top:8px}
-.ai-workshop{margin:28px 0}
-.visa-start,.visa-checklist{margin:18px 0 24px}
-.visa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.visa-guide{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px}
-.visa-guide summary{cursor:pointer;list-style:none}
-.visa-guide summary::-webkit-details-marker{display:none}
-.visa-guide summary:after{content:"＋";float:right;color:var(--pink);font-weight:900}
-.visa-guide[open] summary:after{content:"−"}
-.visa-guide summary h3{margin:8px 0;font-size:18px}
-.visa-guide summary p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
-.visa-guide .article-body{padding-top:14px}
-.page-ad-slot{width:min(1120px,calc(100% - 36px));margin:18px auto!important;min-height:104px}
-@media(max-width:760px){.mobile-bottom-nav{background:#fff1f6!important}.page-section .section-head h2,#cvView .section-head h2,#adminView .section-head h2{font-size:21px!important}.ai-group-title{font-size:17px}.visa-grid{grid-template-columns:1fr}.ai-tools-grid .resource-card{min-height:0}.page-ad-slot{width:calc(100% - 32px);min-height:86px;margin:14px auto!important}}
-</style>
-<script id="salma-page-ad-slots">
-(function(){
- var targets=document.querySelectorAll('main#homeView [data-page],#cvView,#adminView');
- function slot(position){
-  var el=document.createElement('div');el.className='ad-slot page-ad-slot page-ad-'+position;
-  var label=document.createElement('strong');label.textContent='ADVERTISEMENT';
-  var note=document.createElement('span');note.textContent='Advertising space · '+(position==='top'?'Top of page':'Bottom of page');
-  el.append(label,note);el.setAttribute('aria-label','Advertisement space');return el;
- }
- targets.forEach(function(page){
-  if(!page.querySelector(':scope > .page-ad-top'))page.insertBefore(slot('top'),page.firstChild);
-  if(!page.querySelector(':scope > .page-ad-bottom'))page.appendChild(slot('bottom'));
- });
- var build=document.getElementById('buildAiPrompt'),copy=document.getElementById('copyAiPrompt'),output=document.getElementById('aiPromptOutput'),status=document.getElementById('aiPromptStatus');
- if(build&&output)build.addEventListener('click',function(){
-  var goal=document.getElementById('aiGoal').value,skills=(document.getElementById('aiSkills').value||'Not specified').trim();
-  output.value='Act as a practical career and small-business coach. My goal is to '+goal+'. My current skills, languages and available time: '+skills+'.\n\nCreate a realistic 30-day plan. Include: (1) the most promising specific service or job-search strategy, (2) the customer or employer to target, (3) free or low-cost tools, (4) a portfolio sample I can create in 48 hours, (5) a weekly schedule, (6) how to contact the first 10 potential clients or employers, (7) a fair starter pricing method if selling a service, (8) likely costs and risks, and (9) measurable weekly targets. Do not promise guaranteed income. State assumptions clearly and give actions I can complete with limited resources. Answer in clear practical language.';
-  if(status)status.textContent='Your prompt is ready. Copy it into the AI tool you prefer.';
- });
- if(copy&&output)copy.addEventListener('click',async function(){
-  if(!output.value){if(status)status.textContent='Create your prompt first.';return}
-  try{await navigator.clipboard.writeText(output.value);if(status)status.textContent='Prompt copied.'}
-  catch(e){output.focus();output.select();if(status)status.textContent='Select the text and copy it.'}
- });
-})();
-</script></body></html>","converted.doc","application/msword");else downloadFile(out.split(/\\n+/).filter(Boolean).map(x=>'"'+x.replace(/"/g,'""')+'"').join("\\n"),"converted.csv","text/csv");$("fileConvertStatus").textContent="Conversion complete. Scanned image PDFs need OCR and may not yield text."}catch(e){$("fileConvertStatus").textContent="Unable to read this PDF."}}
+</body></html>","converted.doc","application/msword");else downloadFile(out.split(/\\n+/).filter(Boolean).map(x=>'"'+x.replace(/"/g,'""')+'"').join("\\n"),"converted.csv","text/csv");$("fileConvertStatus").textContent="Conversion complete. Scanned image PDFs need OCR and may not yield text."}catch(e){$("fileConvertStatus").textContent="Unable to read this PDF."}}
 function readAsData(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)})}
 async function otherToPdf(){const files=[...$("toPdfInput").files];if(!files.length)return $("fileConvertStatus").textContent="Choose one or more files.";if(!window.jspdf?.jsPDF)return $("fileConvertStatus").textContent="PDF writer is loading; retry shortly.";const doc=new jspdf.jsPDF();let first=true;try{for(const f of files){if(!first)doc.addPage();first=false;const ext=f.name.split(".").pop().toLowerCase();if(f.type.startsWith("image/")){const data=await readAsData(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=data});const sc=Math.min(515/im.width,740/im.height);doc.addImage(data,ext==="png"?"PNG":"JPEG",40,40,im.width*sc,im.height*sc)}else{let txt=await f.text();if(ext==="html"||ext==="htm")txt=new DOMParser().parseFromString(txt,"text/html").body.innerText;if(ext==="docx"){if(!window.mammoth)throw Error("DOCX reader not ready");txt=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}let y=48;for(const line of doc.splitTextToSize(txt,515)){if(y>790){doc.addPage();y=48}doc.text(line,40,y);y+=15}}}doc.save("converted-document.pdf");$("fileConvertStatus").textContent="PDF created. Complex layouts may not be preserved."}catch(e){$("fileConvertStatus").textContent="Conversion failed: "+e.message}}
 function offerData(k){const gross=+($("offerGross"+k).value||0),p=$("offerPeriod"+k).value,m=p==="year"?gross/12:p==="week"?gross*52/12:p==="hour"?gross*40*52/12:gross,rate=Math.min(100,Math.max(0,+$("offerDeduction"+k).value||0))/100,net=m*(1-rate)-(+$("offerOther"+k).value||0),cost=+$("offerCost"+k+"2").value||0,benefits=+$("offerBenefits"+k).value||0;return {gross:m,net,disposable:net-cost+benefits,cost,benefits,currency:$("offerCurrency"+k).value}}
@@ -428,7 +377,59 @@ $("year").textContent=new Date().getFullYear();setLang("en");routeFromHash();loa
  },{passive:true});
 })();
 </script>
-<style>@media print<style>@media print{header,footer,.section-head,.panel-card>.form-grid,.panel-card>div:first-child,.panel-card>button,.panel-card>p{display:none!important}body{background:white}.cv-sheet{border:0;max-width:none;margin:0;padding:0}#cvView{display:block!important}.cv-sheet h2{break-after:avoid}}</style>
+<style>@media print{header,footer,.section-head,.panel-card>.form-grid,.panel-card>div:first-child,.panel-card>button,.panel-card>p{display:none!important}body{background:white}.cv-sheet{border:0;max-width:none;margin:0;padding:0}#cvView{display:block!important}.cv-sheet h2{break-after:avoid}}</style>
+<style id="salma-pink-light-nav-and-page-titles">
+.mobile-bottom-nav{background:#fff4f8!important;border-top:1px solid #f0c7d8!important;box-shadow:0 -7px 24px rgba(174,72,117,.09)!important}
+.mobile-bottom-nav .mobile-nav-link{color:#98516f!important}
+.mobile-bottom-nav .mobile-nav-link.current,.mobile-bottom-nav .mobile-nav-link[aria-current="page"]{color:#c3477b!important;background:#fbe3ed!important;border-radius:12px!important}
+.mobile-bottom-nav svg{stroke:currentColor!important}
+.page-count{display:none!important}
+.page-section .section-head h2,#cvView .section-head h2,#adminView .section-head h2{font-size:25px!important;line-height:1.2!important;letter-spacing:-.45px!important}
+.page-section .section-head .sub,#cvView .section-head .sub,#adminView .section-head .sub{font-size:13px!important}
+.ai-group-title{font-size:19px;margin:30px 0 14px;color:#4d3541}
+.ai-tools-grid .resource-card{display:flex;flex-direction:column;align-items:flex-start;min-height:255px}
+.ai-tools-grid .resource-card p{margin:0 0 9px}
+.ai-tools-grid .resource-card .official-link{margin-top:auto;padding-top:8px}
+.ai-workshop{margin:28px 0}
+.visa-start,.visa-checklist{margin:18px 0 24px}
+.visa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.visa-guide{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px}
+.visa-guide summary{cursor:pointer;list-style:none}
+.visa-guide summary::-webkit-details-marker{display:none}
+.visa-guide summary:after{content:"＋";float:right;color:var(--pink);font-weight:900}
+.visa-guide[open] summary:after{content:"−"}
+.visa-guide summary h3{margin:8px 0;font-size:18px}
+.visa-guide summary p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.visa-guide .article-body{padding-top:14px}
+.page-ad-slot{width:min(1120px,calc(100% - 36px));margin:18px auto!important;min-height:104px}
+@media(max-width:760px){.mobile-bottom-nav{background:#fff1f6!important}.page-section .section-head h2,#cvView .section-head h2,#adminView .section-head h2{font-size:21px!important}.ai-group-title{font-size:17px}.visa-grid{grid-template-columns:1fr}.ai-tools-grid .resource-card{min-height:0}.page-ad-slot{width:calc(100% - 32px);min-height:86px;margin:14px auto!important}}
+</style>
+<script id="salma-page-ad-slots">
+(function(){
+ var targets=document.querySelectorAll('main#homeView [data-page],#cvView,#adminView');
+ function slot(position){
+  var el=document.createElement('div');el.className='ad-slot page-ad-slot page-ad-'+position;
+  var label=document.createElement('strong');label.textContent='ADVERTISEMENT';
+  var note=document.createElement('span');note.textContent='Advertising space · '+(position==='top'?'Top of page':'Bottom of page');
+  el.append(label,note);el.setAttribute('aria-label','Advertisement space');return el;
+ }
+ targets.forEach(function(page){
+  if(!page.querySelector(':scope > .page-ad-top'))page.insertBefore(slot('top'),page.firstChild);
+  if(!page.querySelector(':scope > .page-ad-bottom'))page.appendChild(slot('bottom'));
+ });
+ var build=document.getElementById('buildAiPrompt'),copy=document.getElementById('copyAiPrompt'),output=document.getElementById('aiPromptOutput'),status=document.getElementById('aiPromptStatus');
+ if(build&&output)build.addEventListener('click',function(){
+  var goal=document.getElementById('aiGoal').value,skills=(document.getElementById('aiSkills').value||'Not specified').trim();
+  output.value='Act as a practical career and small-business coach. My goal is to '+goal+'. My current skills, languages and available time: '+skills+'.\n\nCreate a realistic 30-day plan. Include: (1) the most promising specific service or job-search strategy, (2) the customer or employer to target, (3) free or low-cost tools, (4) a portfolio sample I can create in 48 hours, (5) a weekly schedule, (6) how to contact the first 10 potential clients or employers, (7) a fair starter pricing method if selling a service, (8) likely costs and risks, and (9) measurable weekly targets. Do not promise guaranteed income. State assumptions clearly and give actions I can complete with limited resources. Answer in clear practical language.';
+  if(status)status.textContent='Your prompt is ready. Copy it into the AI tool you prefer.';
+ });
+ if(copy&&output)copy.addEventListener('click',async function(){
+  if(!output.value){if(status)status.textContent='Create your prompt first.';return}
+  try{await navigator.clipboard.writeText(output.value);if(status)status.textContent='Prompt copied.'}
+  catch(e){output.focus();output.select();if(status)status.textContent='Select the text and copy it.'}
+ });
+})();
+</script>
 </body></html>`;
 
 export default {
