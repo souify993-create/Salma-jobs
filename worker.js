@@ -115,8 +115,17 @@ function local(obj){return obj?.[lang]||obj?.en||Object.values(obj||{})[0]||""}
 function show(view,updateHistory=true){
  const allowed=["home","cv","tools","currency","salary","living","articles","ai-tools","visas","about","admin"];
  if(!allowed.includes(view))view="home";
- $("homeView").style.display=view==="home"?"block":"none";
- document.querySelectorAll(".page-section").forEach(el=>{el.style.display=el.dataset.page===view?"block":"none"});
+ // Keep the main container visible; the old version hid every resource page
+ // because they are nested inside #homeView.
+ $("homeView").style.display="block";
+ const isHome=view==="home";
+ const hero=document.querySelector("#homeView .hero");
+ const jobsSection=$("jobs");
+ if(hero)hero.style.display=isHome?"":"none";
+ if(jobsSection)jobsSection.style.display=isHome?"":"none";
+ document.querySelectorAll("#homeView .page-section").forEach(el=>{
+   el.style.display=el.dataset.page===view?"block":"none";
+ });
  $("cvView").classList.toggle("active",view==="cv");
  $("adminView").classList.toggle("active",view==="admin");
  document.querySelectorAll("[data-page-link]").forEach(a=>a.classList.toggle("current",a.dataset.pageLink===view));
