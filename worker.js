@@ -97,9 +97,9 @@ html,body{min-width:0!important;width:100%!important;overflow-x:hidden!important
 </style><style id="favorite-job-styles">.favorite-btn{width:38px;height:38px;border:1px solid #f0dce5;border-radius:50%;background:#fff;color:#8e6c7a;font-size:22px;line-height:1;display:grid;place-items:center;flex:0 0 auto}.favorite-btn:hover,.favorite-btn.saved{color:#d52d78;border-color:#eaa7c4;background:#fff2f7}.job-top{align-items:flex-start}.job-top>div:first-child{min-width:0}.job-top .favorite-btn{margin-left:auto}</style><style id="salma-mobile-nav-refresh">
 .mobile-bottom-nav{display:none}
 @media(max-width:760px){
-.mobile-bottom-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center!important}
-.mobile-nav-link{appearance:none;border:0;background:transparent;text-decoration:none;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:48px;color:#897783;font:700 10px/1.2 inherit;cursor:pointer}
-.mobile-nav-link svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mobile-bottom-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;padding:4px 5px calc(4px + env(safe-area-inset-bottom))!important;min-height:0!important}
+.mobile-nav-link{appearance:none;border:0;background:transparent;text-decoration:none;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:42px;color:#897783;font:700 9px/1.15 inherit;cursor:pointer;padding:2px 0!important}
+.mobile-nav-link svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .mobile-nav-link.current,.mobile-nav-link[aria-expanded="true"]{color:var(--pink-dark)}
 .mobile-more-wrap{position:relative;display:flex;justify-content:center}
 .mobile-more-menu{position:absolute;right:5px;bottom:calc(100% + 13px);width:min(260px,calc(100vw - 34px));padding:8px;background:#fff;border:1px solid #f0dce5;border-radius:17px;box-shadow:0 14px 45px #51223b24;z-index:80}
@@ -158,10 +158,11 @@ html,body{min-width:0!important;width:100%!important;overflow-x:hidden!important
 
 <section class="section trust page-section" data-page="about" id="about"><div class="wrap trust-grid"><div class="trust-item"><strong data-i18n="trust1Title">No candidate fees</strong><p data-i18n="trust1Text">Browsing jobs and applying through Salma Jobs is free.</p></div><div class="trust-item"><strong data-i18n="trust2Title">Your privacy matters</strong><p data-i18n="trust2Text">No candidate account is required. CV details stay on your device.</p></div><div class="trust-item"><strong data-i18n="trust3Title">Clear information</strong><p data-i18n="trust3Text">Check employer details and confirm visa requirements with official sources.</p></div></div></section>
 </main><nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-<a href="#home" data-page-link="home" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h7M7 17h4"/></svg><span>Jobs</span></a>
+<a href="#home" data-page-link="home" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg><span>Jobs</span></a>
 <a href="#cv" data-page-link="cv" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>CV</span></a>
-<a href="#articles" data-page-link="articles" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Z"/><path d="M5 17a3 3 0 0 1 3-3h13M9 8h8M9 11h8"/></svg><span>Articles</span></a>
-<div class="mobile-more-wrap"><button type="button" class="mobile-nav-link mobile-more-trigger" id="mobileMoreToggle" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span></button>
+<a href="#articles" data-page-link="articles" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H21v18H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 4.5V22M9 7h8M9 11h8M9 15h6"/></svg><span>Articles</span></a>
+<a href="#visas" data-page-link="visas" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Guides</span></a>
+<div class="mobile-more-wrap"><button type="button" class="mobile-nav-link mobile-more-trigger" id="mobileMoreToggle" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></button>
 <div class="mobile-more-menu" id="mobileMoreMenu" hidden>
 <a href="#currency" data-page-link="currency"><span class="menu-icon">◈</span> Currency conversion</a>
 <a href="#salary" data-page-link="salary"><span class="menu-icon">↗</span> Salary guide</a>
@@ -273,6 +274,31 @@ $("convertPdfOut").onclick=pdfToOther;$("convertToPdf").onclick=otherToPdf;docum
 
 ["cityA","cityB","budgetA","budgetB"].forEach(id=>$(id).addEventListener("input",compareLiving));document.querySelectorAll(".expense-input").forEach(el=>el.addEventListener("input",calculateExpenseBreakdown));document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-lang]").forEach(x=>x.classList.toggle("active",x===b));setLang(b.dataset.lang)}));window.addEventListener("hashchange",routeFromHash);$("search").addEventListener("input",scheduleJobSearch);$("locationFilter").addEventListener("input",scheduleJobSearch);$("countryFilter").addEventListener("change",()=>loadJobs(true));$("categoryFilter").addEventListener("change",()=>loadJobs(true));$("searchSubmit").addEventListener("click",()=>{document.getElementById("jobs").scrollIntoView({behavior:"smooth"});loadJobs(true)});$("jobPagination").addEventListener("click",e=>{const b=e.target.closest("[data-job-page]");if(!b||b.disabled)return;const next=Number(b.dataset.jobPage);if(next>=1&&next<=totalJobPages){currentJobPage=next;loadJobs();document.getElementById("jobs").scrollIntoView({behavior:"smooth",block:"start"})}});document.addEventListener("click",e=>{const more=e.target.closest("#mobileMoreToggle"),menu=$("mobileMoreMenu"),trigger=$("mobileMoreToggle");if(more){const open=menu.hidden;menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));return}if(menu&&!e.target.closest("#mobileMoreMenu")){menu.hidden=true;trigger?.setAttribute("aria-expanded","false")}const f=e.target.closest("[data-job-favorite]");if(f){toggleFavoriteJob(f.dataset.jobFavorite);return}const a=e.target.closest("[data-page-link]");if(!a)return;e.preventDefault();if(menu){menu.hidden=true;trigger?.setAttribute("aria-expanded","false")}show(a.dataset.pageLink);});$("cvOpen").onclick=()=>show("cv");$("backHome1").onclick=$("backHome2").onclick=()=>show("home");$("loginBtn").onclick=login;$("saveJob").onclick=saveJob;$("logoutBtn").onclick=()=>{token=null;$("jobFormCard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("adminPassword").value=""};$("cvPreview").onclick=previewCv;$("cvPrint").onclick=()=>{previewCv();setTimeout(()=>window.print(),100)};
 $("year").textContent=new Date().getFullYear();setLang("en");routeFromHash();loadJobs();
+</script>
+<script id="jobs-loading-recovery">
+(function(){
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  setTimeout(async function(){
+    var list=document.getElementById("jobList");
+    if(!list || !/loading\\s+opportunit/i.test(list.textContent||"")) return;
+    try{
+      var response=await fetch("/api/jobs?page=1",{cache:"no-store"});
+      if(!response.ok) throw new Error("HTTP "+response.status);
+      var data=await response.json(),items=Array.isArray(data.items)?data.items:[];
+      list.innerHTML=items.length?items.map(function(j){
+        var title=(j.title&& (j.title.en||j.title.fr||j.title.ar))||"Job opportunity";
+        var desc=(j.description&& (j.description.en||j.description.fr||j.description.ar))||"";
+        return '<article class="job"><div class="job-top"><div><h3>'+esc(title)+'</h3><div class="company">'+esc(j.employer_name)+'</div></div><button class="favorite-btn" type="button" aria-label="Save job" disabled>♡</button></div><div class="job-meta"><span>'+esc(j.location)+', '+esc(j.country)+'</span><span> · '+esc(j.category)+'</span></div>'+(j.salary_text?'<strong>'+esc(j.salary_text)+'</strong>':'')+'<div class="job-desc">'+esc(desc).slice(0,260)+'</div><div class="job-foot"><small class="company">'+esc(j.employment_type||"")+'</small><a class="btn" href="mailto:'+encodeURIComponent(j.application_email||"")+'?subject='+encodeURIComponent(title+" — Salma Jobs application")+'">Apply</a></div></article>';
+      }).join(""):'<div class="empty">No current opportunities were found.</div>';
+      var count=document.getElementById("jobPagination");
+      if(count) count.innerHTML='<span class="page-count">'+esc(data.total||items.length)+' opportunities · refresh to load all controls</span>';
+    }catch(error){
+      list.innerHTML='<div class="empty">We could not load opportunities. <button type="button" id="retryJobsLoad" class="btn">Try again</button></div>';
+      var retry=document.getElementById("retryJobsLoad");
+      if(retry) retry.addEventListener("click",function(){location.reload()});
+    }
+  },2200);
+})();
 </script>
 <style>@media print{header,footer,.section-head,.panel-card>.form-grid,.panel-card>div:first-child,.panel-card>button,.panel-card>p{display:none!important}body{background:white}.cv-sheet{border:0;max-width:none;margin:0;padding:0}#cvView{display:block!important}.cv-sheet h2{break-after:avoid}}</style>
 </body></html>`;
