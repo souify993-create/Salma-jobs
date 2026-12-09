@@ -114,7 +114,8 @@ export default {
       });
       return new Response(await upstream.text(), { status: upstream.status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
     }
-    if (url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify({name:"Salma Jobs",short_name:"Salma Jobs",start_url:"/",display:"standalone",background_color:"#ffffff",theme_color:"#cf4d86",icons:[]}),{headers:{"content-type":"application/manifest+json"}});
+    if (url.pathname === "/icon.svg") return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#cf4d86"/><text x="256" y="350" text-anchor="middle" font-family="Arial,sans-serif" font-size="330" font-weight="800" fill="white">S</text></svg>',{headers:{"content-type":"image/svg+xml"}});
+    if (url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify({name:"Salma Jobs",short_name:"Salma Jobs",start_url:"/",display:"standalone",background_color:"#ffffff",theme_color:"#cf4d86",icons:[{src:"/icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"}]}),{headers:{"content-type":"application/manifest+json"}});
     if (url.pathname === "/sw.js") return new Response('self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));self.addEventListener("fetch",e=>{if(e.request.method==="GET"&&new URL(e.request.url).origin===location.origin)e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))})',{headers:{"content-type":"application/javascript"}});
     if (url.pathname === "/health") return Response.json({ app: "Salma Jobs", status: "ok" });
     return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
