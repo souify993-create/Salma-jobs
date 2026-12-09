@@ -75,6 +75,8 @@ html,body{min-width:1200px!important}body{overflow-x:auto}
 .page-btn:disabled{opacity:.35;cursor:not-allowed}.page-count{margin-inline-start:10px;color:#777;font-size:13px}
 .jobs-bottom-ad{margin:24px 0 0;min-height:110px}
 </style><style id="salma-mobile-experience">
+.mobile-bottom-nav{display:none}
+
 @media(min-width:761px){html,body{min-width:1200px!important}body{overflow-x:auto}}
 @media(max-width:760px){
 html,body{min-width:0!important;width:100%!important;overflow-x:hidden!important}
