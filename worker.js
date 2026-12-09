@@ -200,11 +200,11 @@ html,body{min-width:0!important;width:100%!important;overflow-x:hidden!important
 
 <section class="section trust page-section" data-page="about" id="about"><div class="wrap trust-grid"><div class="trust-item"><strong data-i18n="trust1Title">No candidate fees</strong><p data-i18n="trust1Text">Browsing jobs and applying through Salma Jobs is free.</p></div><div class="trust-item"><strong data-i18n="trust2Title">Your privacy matters</strong><p data-i18n="trust2Text">No candidate account is required. CV details stay on your device.</p></div><div class="trust-item"><strong data-i18n="trust3Title">Clear information</strong><p data-i18n="trust3Text">Check employer details and confirm visa requirements with official sources.</p></div></div></section>
 </main><nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-<a href="#home" data-page-link="home" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg><span>Jobs</span></a>
-<a href="#cv" data-page-link="cv" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>CV</span></a>
-<a href="#articles" data-page-link="articles" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H21v18H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 4.5V22M9 7h8M9 11h8M9 15h6"/></svg><span>Articles</span></a>
-<a href="#visas" data-page-link="visas" class="mobile-nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Guides</span></a>
-<div class="mobile-more-wrap"><button type="button" class="mobile-nav-link mobile-more-trigger" id="mobileMoreToggle" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></button>
+<a href="#home" data-page-link="home" class="mobile-nav-link" aria-label="Jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.4 12 3l9 7.4v9.1a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-6.5h6V21"/><path d="M8 10h8"/></svg><span>Jobs</span></a>
+<a href="#cv" data-page-link="cv" class="mobile-nav-link" aria-label="CV builder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/><path d="M9 12h6M9 15.5h6M9 19h3"/><path d="m17.5 12 .6 1.2 1.3.2-1 .9.2 1.3-1.1-.6-1.1.6.2-1.3-1-.9 1.3-.2z"/></svg><span>CV</span></a>
+<a href="#articles" data-page-link="articles" class="mobile-nav-link" aria-label="Articles"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.2"/><path d="M8 7h8M8 11h8M8 15h5"/><path d="m15.5 17 1.2 1.2 2.3-2.6"/></svg><span>Articles</span></a>
+<a href="#visas" data-page-link="visas" class="mobile-nav-link" aria-label="Work and visa guides"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m14.8 9.2-2 5.6-5.6 2 2-5.6z"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg><span>Guides</span></a>
+<div class="mobile-more-wrap"><button type="button" class="mobile-nav-link mobile-more-trigger" id="mobileMoreToggle" aria-expanded="false" aria-label="More pages"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg><span>More</span></button>
 <div class="mobile-more-menu" id="mobileMoreMenu" hidden>
 <a href="#currency" data-page-link="currency"><span class="menu-icon">◈</span> Currency conversion</a>
 <a href="#salary" data-page-link="salary"><span class="menu-icon">↗</span> Salary guide</a>
@@ -298,7 +298,46 @@ async function loadCurrencies(){try{const r=await fetch("https://api.frankfurter
 async function convertMoney(){const n=Number($("currencyAmount").value)||0,f=$("currencyFrom").value,t=$("currencyTo").value;if(!f||!t)return;if(f===t){$("currencyResult").textContent=n+" "+t;$("currencyRateMeta").textContent="Same currency";return}try{$("currencyResult").textContent="Loading…";const r=await fetch("https://api.frankfurter.dev/v1/latest?base="+f+"&symbols="+t);if(!r.ok)throw Error();const d=await r.json(),rate=d.rates[t];$("currencyResultLabel").textContent=n+" "+f+" =";$("currencyResult").textContent=(n*rate).toLocaleString(undefined,{maximumFractionDigits:4})+" "+t;$("currencyRateMeta").textContent="1 "+f+" = "+rate+" "+t+" · Reference date "+d.date}catch(e){$("currencyResult").textContent="Pair unavailable";$("currencyRateMeta").textContent="Choose another currency pair."}}
 function downloadFile(data,name,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 async function pdfToOther(){const f=$("pdfInput").files[0];if(!f)return $("fileConvertStatus").textContent="Select a PDF first.";if(!window.pdfjsLib)return $("fileConvertStatus").textContent="PDF reader is loading; retry shortly.";try{const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,mode=$("pdfOutput").value;let out="";if(mode==="png"){for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),v=p.getViewport({scale:1.5}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="page-"+i+".png";a.click()}$("fileConvertStatus").textContent="Exported "+pdf.numPages+" page images.";return}for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),t=await p.getTextContent();out+="\\n\\n--- Page "+i+" ---\\n"+t.items.map(x=>x.str).join(" ")}if(mode==="txt")downloadFile(out,"converted.txt","text/plain");else if(mode==="doc")downloadFile("<html><meta charset='utf-8'><body><pre>"+safe(out)+"</pre>
-</body></html>","converted.doc","application/msword");else downloadFile(out.split(/\\n+/).filter(Boolean).map(x=>'"'+x.replace(/"/g,'""')+'"').join("\\n"),"converted.csv","text/csv");$("fileConvertStatus").textContent="Conversion complete. Scanned image PDFs need OCR and may not yield text."}catch(e){$("fileConvertStatus").textContent="Unable to read this PDF."}}
+<style id="salma-mobile-nav-premium">
+@media(max-width:760px){
+.mobile-bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:9999!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;min-height:62px!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,#fff8fb 0%,#ffeaf2 100%)!important;border-top:1px solid #efc4d6!important;box-shadow:0 -5px 24px rgba(122,48,83,.12)!important}
+.mobile-nav-link{position:relative!important;min-height:48px!important;gap:3px!important;padding:4px 2px!important;color:#927486!important;font:700 10px/1.1 system-ui,sans-serif!important;border-radius:15px!important;transition:background .18s ease,color .18s ease,transform .18s ease!important}
+.mobile-nav-link svg{width:23px!important;height:23px!important;stroke:currentColor!important;stroke-width:1.85!important;stroke-linecap:round!important;stroke-linejoin:round!important;transition:transform .18s ease!important}
+.mobile-nav-link.current{color:#b52e70!important;background:linear-gradient(145deg,#fbd3e3,#fff0f6)!important;box-shadow:inset 0 0 0 1px rgba(202,81,135,.12),0 3px 9px rgba(177,67,117,.10)!important}
+.mobile-nav-link.current svg{transform:translateY(-1px) scale(1.06)!important}
+.mobile-nav-link:active{transform:scale(.94)!important}
+.mobile-more-menu{z-index:10001!important}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
+}
+</style>
+<script id="salma-navigation-recovery">
+(function(){
+ var allowed=["home","cv","currency","salary","living","articles","ai-tools","visas","about","admin"];
+ function route(page){
+  if(!allowed.includes(page))page="home";
+  if(typeof window.show==="function"){window.show(page,true)}
+  else{
+   var main=document.getElementById("homeView"),hero=document.querySelector("#homeView .hero"),jobs=document.getElementById("jobs");
+   if(main)main.style.display="block";
+   if(hero)hero.style.display=page==="home"?"block":"none";
+   if(jobs)jobs.style.display=page==="home"?"block":"none";
+   document.querySelectorAll(".page-section[data-page]").forEach(function(el){el.style.display=el.dataset.page===page?"block":"none"});
+   var cv=document.getElementById("cvView");if(cv)cv.style.display=page==="cv"?"block":"none";
+   document.querySelectorAll("[data-page-link]").forEach(function(el){el.classList.toggle("current",el.dataset.pageLink===page)});
+   history.pushState({page:page},"","#"+page);window.scrollTo(0,0);
+  }
+  var menu=document.getElementById("mobileMoreMenu"),toggle=document.getElementById("mobileMoreToggle");
+  if(menu)menu.hidden=true;if(toggle)toggle.setAttribute("aria-expanded","false");
+ }
+ document.addEventListener("click",function(e){
+  var toggle=e.target.closest("#mobileMoreToggle");
+  if(toggle){e.preventDefault();e.stopImmediatePropagation();var menu=document.getElementById("mobileMoreMenu");if(menu){menu.hidden=!menu.hidden;toggle.setAttribute("aria-expanded",String(!menu.hidden))}return}
+  var link=e.target.closest(".mobile-bottom-nav [data-page-link],#mobileMoreMenu [data-page-link]");
+  if(link){e.preventDefault();e.stopImmediatePropagation();route(link.dataset.pageLink);return}
+ },true);
+ window.addEventListener("hashchange",function(){var p=(location.hash||"#home").slice(1);if(allowed.includes(p))route(p)});
+})();
+</script></body></html>","converted.doc","application/msword");else downloadFile(out.split(/\\n+/).filter(Boolean).map(x=>'"'+x.replace(/"/g,'""')+'"').join("\\n"),"converted.csv","text/csv");$("fileConvertStatus").textContent="Conversion complete. Scanned image PDFs need OCR and may not yield text."}catch(e){$("fileConvertStatus").textContent="Unable to read this PDF."}}
 function readAsData(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)})}
 async function otherToPdf(){const files=[...$("toPdfInput").files];if(!files.length)return $("fileConvertStatus").textContent="Choose one or more files.";if(!window.jspdf?.jsPDF)return $("fileConvertStatus").textContent="PDF writer is loading; retry shortly.";const doc=new jspdf.jsPDF();let first=true;try{for(const f of files){if(!first)doc.addPage();first=false;const ext=f.name.split(".").pop().toLowerCase();if(f.type.startsWith("image/")){const data=await readAsData(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=data});const sc=Math.min(515/im.width,740/im.height);doc.addImage(data,ext==="png"?"PNG":"JPEG",40,40,im.width*sc,im.height*sc)}else{let txt=await f.text();if(ext==="html"||ext==="htm")txt=new DOMParser().parseFromString(txt,"text/html").body.innerText;if(ext==="docx"){if(!window.mammoth)throw Error("DOCX reader not ready");txt=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}let y=48;for(const line of doc.splitTextToSize(txt,515)){if(y>790){doc.addPage();y=48}doc.text(line,40,y);y+=15}}}doc.save("converted-document.pdf");$("fileConvertStatus").textContent="PDF created. Complex layouts may not be preserved."}catch(e){$("fileConvertStatus").textContent="Conversion failed: "+e.message}}
 function offerData(k){const gross=+($("offerGross"+k).value||0),p=$("offerPeriod"+k).value,m=p==="year"?gross/12:p==="week"?gross*52/12:p==="hour"?gross*40*52/12:gross,rate=Math.min(100,Math.max(0,+$("offerDeduction"+k).value||0))/100,net=m*(1-rate)-(+$("offerOther"+k).value||0),cost=+$("offerCost"+k+"2").value||0,benefits=+$("offerBenefits"+k).value||0;return {gross:m,net,disposable:net-cost+benefits,cost,benefits,currency:$("offerCurrency"+k).value}}
