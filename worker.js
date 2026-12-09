@@ -368,9 +368,18 @@ export default {
       });
       const body = await upstream.text();
       if (!upstream.ok) return new Response(body, { status: upstream.status, headers: { "content-type": "application/json; charset=utf-8" } });
-      const contentRange = upstream.headers.get("content-range") || "*/0";
-      const total = Number((contentRange.split("/")[1] || "0").replace("*", "0")) || 0;
-      return Response.json({ items: JSON.parse(body), total, page, perPage }, { headers: { "cache-control": "public, max-age=15, s-maxage=30" } });
+      let contentRange = upstream.headers.get("content-range") || "";
+      let total = Number((contentRange.split("/")[1] || "0").replace("*", "0")) || 0;
+      if (!total) {
+        const countParams = new URLSearchParams(params);
+        countParams.set("select", "id");
+        const countResponse = await fetch(SUPABASE_URL + "/rest/v1/jobs?" + countParams.toString(), {
+          headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + env.SUPABASE_ANON_KEY, "Range-Unit": "items", Range: "0-0", Prefer: "count=exact" }
+        });
+        contentRange = countResponse.headers.get("content-range") || "";
+        total = Number((contentRange.split("/")[1] || "0").replace("*", "0")) || 0;
+      }
+      return Response.json({ items: JSON.parse(body), total, page, perPage }, { headers: { "cache-control": "no-store" } });
     }
     if (url.pathname === "/api/login" && request.method === "POST") {
       if (!env.SUPABASE_ANON_KEY) return Response.json({ error: "Application is not configured." }, { status: 503 });
