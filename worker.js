@@ -496,6 +496,11 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
 .visa-guide summary p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
 .visa-guide .article-body{padding-top:14px}
 .page-ad-slot{width:min(1120px,calc(100% - 36px));margin:18px auto!important;min-height:104px}
+.ad-slot.adsterra-slot{display:flex!important;box-sizing:border-box;width:100%;min-height:90px!important;height:90px!important;padding:0!important;margin:18px auto!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:hidden}
+.adsterra-unit{display:block;position:relative;overflow:hidden;max-width:100%}
+.adsterra-unit iframe{display:block;max-width:100%;border:0!important;margin:0 auto!important}
+@media(max-width:760px){.ad-slot.adsterra-slot{min-height:50px!important;height:50px!important;margin:14px auto!important;width:100%!important}}
+
 @media(max-width:760px){.mobile-bottom-nav{background:#fff1f6!important}.page-section .section-head h2,#cvView .section-head h2,#adminView .section-head h2{font-size:21px!important}.ai-group-title{font-size:17px}.visa-grid{grid-template-columns:1fr}.ai-tools-grid .resource-card{min-height:0}.page-ad-slot{width:calc(100% - 32px);min-height:86px;margin:14px auto!important}}
 </style>
 <script id="salma-page-ad-slots">
@@ -516,6 +521,42 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
   if(!bottom.length){var b=makeSlot('bottom');page.appendChild(b);bottom=[b]}
   top[0].classList.add('page-ad-top');bottom[0].classList.add('page-ad-bottom');
   top.slice(1).concat(bottom.slice(1)).forEach(function(el){el.remove()});
+ });
+ var adUnits={
+  mobile:{key:'442c0b2361fe66ad4996cc97f31dec5c',width:320,height:50,src:'https://bauval.org/22/442c0b2361fe66ad4996cc97f31dec5c'},
+  desktop:{key:'b037ad164ebe34a328d915ae39b9bea0',width:728,height:90,src:'https://bauval.org/22/b037ad164ebe34a328d915ae39b9bea0'}
+ };
+ var adQueue=Promise.resolve();
+ function loadAd(slot){
+  if(!slot||slot.dataset.adLoaded==='1')return;
+  slot.dataset.adLoaded='1';
+  var unit=window.matchMedia('(max-width: 760px)').matches?adUnits.mobile:adUnits.desktop;
+  slot.classList.add('adsterra-slot');
+  slot.setAttribute('aria-label','Advertisement');
+  slot.textContent='';
+  var holder=document.createElement('div');
+  holder.className='adsterra-unit';
+  holder.style.width=unit.width+'px';holder.style.height=unit.height+'px';holder.style.maxWidth='100%';holder.style.margin='0 auto';
+  slot.appendChild(holder);
+  adQueue=adQueue.then(function(){
+   return new Promise(function(resolve){
+    window.atOptions={key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}};
+    var script=document.createElement('script');
+    script.setAttribute('data-cfasync','false');
+    script.src=unit.src;script.async=false;
+    script.onload=resolve;script.onerror=function(){slot.dataset.adLoaded='error';resolve()};
+    holder.appendChild(script);
+    setTimeout(resolve,8000);
+   });
+  });
+ }
+ var adObserver=window.IntersectionObserver?new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){if(entry.isIntersecting){loadAd(entry.target);adObserver.unobserve(entry.target)}});
+ },{rootMargin:'250px 0px'}):null;
+ targets.forEach(function(page){
+  page.querySelectorAll('.page-ad-top,.page-ad-bottom').forEach(function(slot){
+   if(adObserver)adObserver.observe(slot);else loadAd(slot);
+  });
  });
  var build=document.getElementById('buildAiPrompt'),copy=document.getElementById('copyAiPrompt'),output=document.getElementById('aiPromptOutput'),status=document.getElementById('aiPromptStatus');
  if(build&&output)build.addEventListener('click',function(){
