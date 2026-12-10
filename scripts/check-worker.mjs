@@ -56,3 +56,14 @@ for (const [path, expectedSize] of [["/icon-192.png", 192], ["/icon-512.png", 51
 }
 
 console.log("Salma Jobs CI checks passed: inline JavaScript, CV, conversions, languages, install handler, manifest and icons.");
+
+const robotsResponse = await worker.fetch(request("/robots.txt"), { SUPABASE_ANON_KEY: "ci-placeholder" });
+assert.equal(robotsResponse.status, 200, "robots.txt should be served");
+assert.match(await robotsResponse.text(), /Sitemap: https:\/\/salma-jobs\.idhemzirah\.workers\.dev\/sitemap\.xml/, "robots.txt should point to the sitemap");
+const sitemapResponse = await worker.fetch(request("/sitemap.xml"), { SUPABASE_ANON_KEY: "ci-placeholder" });
+assert.equal(sitemapResponse.status, 200, "sitemap.xml should be served");
+const sitemap = await sitemapResponse.text();
+assert.match(sitemap, /<urlset[\\s\\S]*<loc>https:\/\/salma-jobs\.idhemzirah\.workers\.dev\//, "sitemap should contain the canonical homepage");
+assert.match(html, /<link rel="canonical" href="https:\/\/salma-jobs\.idhemzirah\.workers\.dev\/">/, "homepage should declare a canonical URL");
+assert.match(html, /<meta name="robots" content="index,follow/, "homepage should allow indexing");
+assert.match(html, /<script type="application\\/ld\\+json">[\\s\\S]*"name":"Salma Jobs"/, "homepage should include Salma Jobs structured data");
