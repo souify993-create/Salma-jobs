@@ -5,7 +5,17 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#cf4d86"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="description" content="Find your next opportunity with Salma Jobs. Free job offers, career tools and international work guides.">
+<meta name="description" content="Find free job opportunities with Salma Jobs. Create your CV, explore career tools and discover work opportunities in Morocco and abroad.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://salma-jobs.idhemzirah.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Salma Jobs">
+<meta property="og:title" content="Salma Jobs — Your Career, Your Future">
+<meta property="og:description" content="Find free job opportunities, create your CV and explore practical career resources in Morocco and beyond.">
+<meta property="og:url" content="https://salma-jobs.idhemzirah.workers.dev/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Salma Jobs — Your Career, Your Future">
+<meta name="twitter:description" content="Free job opportunities, CV tools and practical career resources.">
 <title>Salma Jobs — Your Career, Your Future</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap');
@@ -116,7 +126,8 @@ html,body{min-width:0!important;width:100%!important;overflow-x:hidden!important
 .search-submit{grid-column:1/-1!important;margin-top:5px!important;padding:11px!important;font-size:13px!important}
 .hero{padding-top:25px!important}.hero h1{font-size:32px!important;margin:12px 0 8px!important}.lead{font-size:13px!important;line-height:1.45!important}
 }
-</style></head>
+</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Salma Jobs","url":"https://salma-jobs.idhemzirah.workers.dev/","description":"Free job opportunities, CV tools and career resources for job seekers in Morocco and beyond.","inLanguage":["en","fr","ar"],"publisher":{"@type":"Organization","name":"Salma Jobs","url":"https://salma-jobs.idhemzirah.workers.dev/"}}</script>
+</head>
 <body>
 <div class="topline"><div class="wrap"><span data-i18n="tagline">Career opportunities, made clearer.</span><div class="language-links"><button data-lang="en" class="active">EN</button><button data-lang="fr">FR</button><button data-lang="ar">العربية</button></div></div></div>
 <header class="site-header"><div class="wrap nav"><a class="brand" href="#home" data-page-link="home"><span class="mark">S</span><span class="brand-name"><span class="brand-salma">Salma</span> <span class="brand-jobs">Jobs</span><small>CAREER &amp; OPPORTUNITY</small></span></a><div class="actions"><button class="btn ghost install-btn" id="installBtn" data-i18n="installApp">Install app</button><a class="btn explore-btn" href="#home" data-page-link="home" data-i18n="browse">Explore jobs</a></div></div></header>
@@ -803,6 +814,8 @@ export default {
     }
     if (url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify({id:"/",name:"Salma Jobs",short_name:"Salma Jobs",start_url:"/",scope:"/",display:"standalone",background_color:"#ffffff",theme_color:"#cf4d86",icons:[{src:"/icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"},{src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"}]}),{headers:{"content-type":"application/manifest+json","cache-control":"no-cache"}});
     if (url.pathname === "/sw.js") return new Response('self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));self.addEventListener("fetch",e=>{if(e.request.method==="GET"&&new URL(e.request.url).origin===location.origin)e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))})',{headers:{"content-type":"application/javascript"}});
+    if (url.pathname === "/robots.txt") return new Response("User-agent: *\nAllow: /\nSitemap: https://salma-jobs.idhemzirah.workers.dev/sitemap.xml\n", { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    if (url.pathname === "/sitemap.xml") return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://salma-jobs.idhemzirah.workers.dev/</loc></url></urlset>', { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
     if (url.pathname === "/health") return Response.json({ app: "Salma Jobs", status: "ok" });
     return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
   }

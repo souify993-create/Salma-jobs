@@ -11,7 +11,7 @@ assert.equal(pageResponse.status, 200, "homepage should render");
 const html = await pageResponse.text();
 
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-const inlineScripts = scripts.filter(([, attrs, code]) => !/\bsrc\s*=/.test(attrs) && code.trim());
+const inlineScripts = scripts.filter(([, attrs, code]) => !/\bsrc\s*=/.test(attrs) && !/application\/ld\+json/i.test(attrs) && code.trim());
 assert.ok(inlineScripts.length > 0, "inline application scripts should exist");
 for (const [, attrs, code] of inlineScripts) {
   try {
@@ -56,3 +56,20 @@ for (const [path, expectedSize] of [["/icon-192.png", 192], ["/icon-512.png", 51
 }
 
 console.log("Salma Jobs CI checks passed: inline JavaScript, CV, conversions, languages, install handler, manifest and icons.");
+
+const robotsResponse = await worker.fetch(request("/robots.txt"), { SUPABASE_ANON_KEY: "ci-placeholder" });
+assert.equal(robotsResponse.status, 200, "robots.txt should be served");
+const robots = await robotsResponse.text();
+assert.ok(robots.includes("Sitemap: https://salma-jobs.idhemzirah.workers.dev/sitemap.xml"), "robots.txt should point to the sitemap");
+assert.ok(robots.includes("\nAllow: /"), "robots.txt should contain a crawl allow rule");
+const sitemapResponse = await worker.fetch(request("/sitemap.xml"), { SUPABASE_ANON_KEY: "ci-placeholder" });
+assert.equal(sitemapResponse.status, 200, "sitemap.xml should be served");
+const sitemap = await sitemapResponse.text();
+assert.ok(sitemap.includes("<loc>https://salma-jobs.idhemzirah.workers.dev/</loc>"), "sitemap should contain the canonical homepage");
+assert.ok(html.includes('<link rel="canonical" href="https://salma-jobs.idhemzirah.workers.dev/">'), "homepage should declare a canonical URL");
+assert.ok(html.includes('<meta name="robots" content="index,follow'), "homepage should allow indexing");
+assert.ok(html.includes('"@type":"WebSite"') && html.includes('"name":"Salma Jobs"'), "homepage should include Salma Jobs structured data");
+const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+assert.ok(jsonLdMatch, "structured data script should exist");
+const structuredData = JSON.parse(jsonLdMatch[1]);
+assert.equal(structuredData.name, "Salma Jobs", "structured data should identify the site");
