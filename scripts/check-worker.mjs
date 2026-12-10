@@ -21,7 +21,7 @@ for (const [, attrs, code] of inlineScripts) {
   }
 }
 
-const mainScript = inlineScripts.find(([, attrs]) => !attrs.trim())?.[2] ?? "";
+const mainScript = inlineScripts.find(([, attrs, code]) => code.includes('installButton.addEventListener("click"'))?.[2] ?? "";
 assert.ok(html.includes('id="installBtn"'), "Install button must exist");
 assert.ok(mainScript.includes('window.addEventListener("beforeinstallprompt"'), "PWA install prompt listener must exist");
 assert.ok(mainScript.includes('installButton.addEventListener("click"'), "Install button click handler must exist");
