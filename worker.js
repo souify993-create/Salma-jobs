@@ -471,6 +471,90 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
  });
 })();
 </script>
+
+<style id="salma-cv-footer-repair">
+html,body{min-height:100%;min-height:100vh}
+body{min-height:100vh;display:flex;flex-direction:column}
+main#homeView{flex:1 0 auto}
+#cvView,#adminView{flex:1 0 auto}
+footer{margin-top:auto}
+#cvView .cv-builder-card{max-width:900px;margin-inline:auto}
+#cvView .cv-entry-card{background:#fffafd;border:1px solid #edd5e0;border-radius:14px;padding:14px;margin:12px 0}
+#cvView .cv-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#cvView .cv-entry-grid .full{grid-column:1/-1}
+#cvView .cv-entry-top,#cvView .cv-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#cvView .ats-panel{margin:20px 0;padding:18px;border:1px solid #e8c6d6;border-radius:16px;background:#fff8fb}
+#cvView .ats-result{margin-top:14px;padding:14px;background:#fff;border-radius:12px}
+#cvView .ats-score{font-size:30px;font-weight:850;color:#a32e68}
+#cvView .ats-chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+#cvView .ats-chip{border-radius:99px;padding:5px 9px;background:#fbe7f0;color:#7c3154;font-size:12px}
+@media(max-width:760px){body{min-height:100vh}#cvView .cv-entry-grid{grid-template-columns:1fr}#cvView .cv-entry-grid .full{grid-column:auto}footer{padding-bottom:calc(78px + env(safe-area-inset-bottom))}}
+</style>
+<script id="salma-cv-functional-repair">
+(function(){
+ var root=document.getElementById("cvView");if(!root)return;
+ var experiences=[],education=[],skills=[],style="standard";
+ function el(id){return document.getElementById(id)}
+ function esc(v){return String(v||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+ function value(id){return el(id)?el(id).value.trim():""}
+ function field(label,key,val,type){return '<div><label class="label">'+label+'</label><input class="field" data-cv-field="'+key+'" type="'+(type||"text")+'" value="'+esc(val)+'"></div>'}
+ function capture(){
+  root.querySelectorAll("[data-cv-entry]").forEach(function(card){
+   var list=card.dataset.cvEntry==="experience"?experiences:education,obj=list[Number(card.dataset.index)]||{};
+   card.querySelectorAll("[data-cv-field]").forEach(function(input){obj[input.dataset.cvField]=input.value});
+   list[Number(card.dataset.index)]=obj;
+  });
+ }
+ function drawEntries(){
+  el("cvExperienceList").innerHTML=experiences.map(function(x,i){return '<div class="cv-entry-card" data-cv-entry="experience" data-index="'+i+'"><div class="cv-entry-top"><strong>Work experience '+(i+1)+'</strong><button class="btn ghost" type="button" data-cv-remove="experience" data-index="'+i+'">Remove</button></div><div class="cv-entry-grid">'+field("Job title","title",x.title)+field("Company","company",x.company)+field("Location","location",x.location)+field("From","start",x.start,"month")+field("To","end",x.end,"month")+'<div><label><input type="checkbox" data-cv-current="'+i+'" '+(x.current?"checked":"")+'> I currently work here</label></div><div class="full"><label class="label">Achievements and responsibilities</label><textarea class="field" rows="4" data-cv-field="description">'+esc(x.description)+'</textarea></div></div></div>'}).join("");
+  el("cvEducationList").innerHTML=education.map(function(x,i){return '<div class="cv-entry-card" data-cv-entry="education" data-index="'+i+'"><div class="cv-entry-top"><strong>Education '+(i+1)+'</strong><button class="btn ghost" type="button" data-cv-remove="education" data-index="'+i+'">Remove</button></div><div class="cv-entry-grid">'+field("Degree / qualification","degree",x.degree)+field("School / institution","school",x.school)+field("Location","location",x.location)+field("From","start",x.start,"month")+field("To","end",x.end,"month")+'<div class="full"><label class="label">Details</label><textarea class="field" rows="3" data-cv-field="description">'+esc(x.description)+'</textarea></div></div></div>'}).join("");
+  el("cvSkillTags").innerHTML=skills.map(function(v,i){return '<span class="cv-skill-tag">'+esc(v)+' <button type="button" data-cv-skill-remove="'+i+'" aria-label="Remove skill">×</button></span>'}).join("");
+ }
+ function cvText(){
+  capture();
+  var parts=[value("cvName"),value("cvProfessionalTitle"),value("cvEmail"),value("cvPhone"),value("cvCity"),value("cvLinkedin"),value("cvSummary"),value("cvLanguages"),value("cvCertifications")];
+  experiences.forEach(function(x){parts.push(x.title,x.company,x.location,x.description)});
+  education.forEach(function(x){parts.push(x.degree,x.school,x.location,x.description)});
+  parts=parts.concat(skills);return parts.filter(Boolean).join(" ");
+ }
+ function preview(){
+  capture();
+  var section=function(title,body){return body?'<section class="cv-block"><h2>'+title+'</h2>'+body+'</section>':""};
+  var ex=experiences.filter(function(x){return x.title||x.company||x.description}).map(function(x){return '<div class="cv-entry-output"><h3>'+esc(x.title)+' · '+esc(x.company)+'</h3><div class="meta">'+esc([x.location,x.start,(x.current?"Present":x.end)].filter(Boolean).join(" · "))+'</div><p>'+esc(x.description)+'</p></div>'}).join("");
+  var ed=education.filter(function(x){return x.degree||x.school||x.description}).map(function(x){return '<div class="cv-entry-output"><h3>'+esc(x.degree)+' · '+esc(x.school)+'</h3><div class="meta">'+esc([x.location,x.start,x.end].filter(Boolean).join(" · "))+'</div><p>'+esc(x.description)+'</p></div>'}).join("");
+  var photo=style==="standard"&&el("cvPhotoPreview")&&!el("cvPhotoPreview").classList.contains("hidden")?'<img src="'+el("cvPhotoPreview").src+'" alt="Profile">':"";
+  el("cvPreviewArea").innerHTML='<article class="cv-sheet '+(style==="ats"?"ats-cv":"standard-cv")+'" id="cvSheet"><header class="cv-sheet-head">'+photo+'<div><h1>'+esc(value("cvName")||"Your Name")+'</h1><p>'+esc(value("cvProfessionalTitle"))+'</p><p>'+esc([value("cvEmail"),value("cvPhone"),value("cvCity"),value("cvLinkedin")].filter(Boolean).join(" · "))+'</p></div></header>'+section("Professional summary",'<p>'+esc(value("cvSummary"))+'</p>')+section("Experience",ex)+section("Education",ed)+section("Skills",'<p>'+skills.map(esc).join(" · ")+'</p>')+section("Languages",'<p>'+esc(value("cvLanguages"))+'</p>')+section("Certificates",'<p>'+esc(value("cvCertifications"))+'</p>')+'</article>';
+ }
+ function analyze(){
+  var cv=cvText().toLowerCase(),job=value("cvTargetJob").toLowerCase();
+  if(!job){el("atsOutput").innerHTML='<p>Add the target job description to compare your CV against it.</p>';return}
+  var words=job.replace(/[.,!?;:()[\]{}"'\/-]/g," ").split(" ").filter(function(w){return w.length>3});
+  var unique=[];words.forEach(function(w){if(unique.indexOf(w)<0)unique.push(w)});
+  var matched=unique.filter(function(w){return cv.indexOf(w)>=0}),missing=unique.filter(function(w){return cv.indexOf(w)<0});
+  var sections=[["Contact details",!!(value("cvEmail")&&value("cvPhone"))],["Professional summary",!!value("cvSummary")],["Work experience",experiences.some(function(x){return x.title||x.description})],["Education",education.some(function(x){return x.degree||x.school})],["Skills",skills.length>0]];
+  var complete=sections.filter(function(x){return x[1]}).length,keywordScore=unique.length?Math.round(matched.length/unique.length*100):0,score=Math.round(keywordScore*.65+(complete/sections.length*100)*.35);
+  el("atsOutput").innerHTML='<div class="ats-score">'+score+'/100</div><p>Indicative match score · not a hiring prediction or a guarantee of ATS ranking.</p><strong>Section checks</strong><ul>'+sections.map(function(x){return '<li>'+(x[1]?"✓ ":"○ ")+x[0]+'</li>'}).join("")+'</ul><strong>Matched keywords ('+matched.length+')</strong><div class="ats-chips">'+matched.slice(0,35).map(function(x){return '<span class="ats-chip">'+esc(x)+'</span>'}).join("")+'</div><strong>Keywords to consider adding only if accurate ('+missing.length+')</strong><div class="ats-chips">'+missing.slice(0,35).map(function(x){return '<span class="ats-chip">'+esc(x)+'</span>'}).join("")+'</div><p>Use the missing terms only when they genuinely describe your skills or experience. Keep headings simple, use readable text and avoid tables, icons or graphics in the ATS version.</p>';
+ }
+ var actions=el("cvActions");
+ if(actions&&!el("cvTargetJob")){
+  var panel=document.createElement("section");panel.className="ats-panel";panel.innerHTML='<h3>ATS CV checker</h3><p class="sub">Paste the job description to compare it with the information in your CV. Your text is analysed in this browser and is not uploaded.</p><label class="label" for="cvTargetJob">Target job description</label><textarea class="field full" id="cvTargetJob" rows="6" placeholder="Paste the job description here..."></textarea><button class="btn" type="button" id="runAtsCheck" style="margin-top:10px">Analyse ATS match</button><div id="atsOutput" class="ats-result" aria-live="polite">Your ATS analysis will appear here.</div></section>';
+  actions.parentNode.insertBefore(panel,actions);
+ }
+ root.addEventListener("click",function(e){
+  var b=e.target.closest("[data-cv-style]");if(b){e.preventDefault();style=b.dataset.cvStyle;root.querySelectorAll("[data-cv-style]").forEach(function(x){x.classList.toggle("selected",x===b)});if(el("cvPhoto"))el("cvPhoto").disabled=style==="ats";preview();return}
+  if(e.target.closest("#addExperience")){e.preventDefault();capture();experiences.push({});drawEntries();return}
+  if(e.target.closest("#addEducation")){e.preventDefault();capture();education.push({});drawEntries();return}
+  var rm=e.target.closest("[data-cv-remove]");if(rm){capture();var list=rm.dataset.cvRemove==="experience"?experiences:education;list.splice(Number(rm.dataset.index),1);drawEntries();return}
+  var sr=e.target.closest("[data-cv-skill-remove]");if(sr){skills.splice(Number(sr.dataset.cvSkillRemove),1);drawEntries();return}
+  if(e.target.closest("#addSkill")){e.preventDefault();var v=value("cvSkillInput");if(v&&skills.indexOf(v)<0){skills.push(v);el("cvSkillInput").value="";drawEntries()}return}
+  if(e.target.closest("#cvPreview")){e.preventDefault();preview();return}
+  if(e.target.closest("#cvPrint")){e.preventDefault();preview();window.print();return}
+  if(e.target.closest("#runAtsCheck")){e.preventDefault();analyze();return}
+ });
+ root.addEventListener("input",function(e){if(e.target.matches("[data-cv-current]")){var n=Number(e.target.dataset.cvCurrent);if(experiences[n])experiences[n].current=e.target.checked}if(e.target.matches("[data-cv-field]"))capture()});
+ drawEntries();
+})();
+</script>
 </body></html>`;
 
 export default {
@@ -506,15 +590,15 @@ export default {
       if (!upstream.ok) return new Response(body, { status: upstream.status, headers: { "content-type": "application/json; charset=utf-8" } });
       let contentRange = upstream.headers.get("content-range") || "";
       let total = Number((contentRange.split("/")[1] || "0").replace("*", "0")) || 0;
-      if (!total) {
-        const countParams = new URLSearchParams(params);
-        countParams.set("select", "id");
-        const countResponse = await fetch(SUPABASE_URL + "/rest/v1/jobs?" + countParams.toString(), {
-          headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + env.SUPABASE_ANON_KEY, "Range-Unit": "items", Range: "0-0", Prefer: "count=exact" }
-        });
-        contentRange = countResponse.headers.get("content-range") || "";
-        total = Number((contentRange.split("/")[1] || "0").replace("*", "0")) || 0;
-      }
+      // Always request an independent exact count. The page response may carry a stale or partial count.
+      const countParams = new URLSearchParams(params);
+      countParams.set("select", "id");
+      const countResponse = await fetch(SUPABASE_URL + "/rest/v1/jobs?" + countParams.toString(), {
+        headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + env.SUPABASE_ANON_KEY, "Range-Unit": "items", Range: "0-0", Prefer: "count=exact" }
+      });
+      const countRange = countResponse.headers.get("content-range") || "";
+      const exactCount = Number((countRange.split("/")[1] || "0").replace("*", "0")) || 0;
+      if (exactCount > 0) total = exactCount;
       return Response.json({ items: JSON.parse(body), total, page, perPage }, { headers: { "cache-control": "no-store" } });
     }
     if (url.pathname === "/api/login" && request.method === "POST") {
