@@ -403,29 +403,40 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
 
 <script id="jobs-loading-recovery">
 (function(){
+ var fallbackJobs={};
  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+ function savedIds(){try{return JSON.parse(localStorage.getItem("salma-favorite-jobs")||"[]")}catch(e){return []}}
  function draw(data,page){
   var list=document.getElementById("jobList"),items=Array.isArray(data.items)?data.items:[];
+  items.forEach(function(j){fallbackJobs[String(j.id)]=j});
+  var saved=savedIds();
   list.innerHTML=items.length?items.map(function(j){
-   var title=(j.title&&(j.title.en||j.title.fr||j.title.ar))||"Job opportunity";
+   var id=String(j.id),title=(j.title&&(j.title.en||j.title.fr||j.title.ar))||"Job opportunity";
    var desc=(j.description&&(j.description.en||j.description.fr||j.description.ar))||"";
-   return '<article class="job"><div class="job-top"><div><h3>'+esc(title)+'</h3><div class="company">'+esc(j.employer_name)+'</div></div><button class="favorite-btn" type="button" aria-label="Save job" disabled>♡</button></div><div class="job-meta"><span>'+esc(j.location)+', '+esc(j.country)+'</span><span> · '+esc(j.category)+'</span></div>'+(j.salary_text?'<strong>'+esc(j.salary_text)+'</strong>':'')+'<div class="job-desc">'+esc(desc).slice(0,260)+'</div><div class="job-foot"><small class="company">'+esc(j.employment_type||"")+'</small><a class="btn" href="mailto:'+encodeURIComponent(j.application_email||"")+'?subject='+encodeURIComponent(title)+'">Apply</a></div></article>';
+   var heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>';
+   var share='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>';
+   return '<article class="job"><div class="job-top" style="display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important"><div style="min-width:0;flex:1"><h3>'+esc(title)+'</h3><div class="company">'+esc(j.employer_name)+'</div></div><div class="job-card-actions" style="display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;flex:0 0 40px!important"><button class="job-icon-btn favorite-btn '+(saved.includes(id)?"saved":"")+'" style="display:grid!important;visibility:visible!important;opacity:1!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border:1px solid #e99abc!important;border-radius:50%!important;background:linear-gradient(145deg,#fff0f6,#fbd7e7)!important;color:#c52e76!important" type="button" data-fallback-favorite="'+esc(id)+'" aria-label="Save job" title="Save job">'+heart+'</button><button class="job-icon-btn share-btn" style="display:grid!important;visibility:visible!important;opacity:1!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border:1px solid #d7c0eb!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#f0e5ff)!important;color:#8050ad!important" type="button" data-fallback-share="'+esc(id)+'" aria-label="Share job" title="Share job">'+share+'</button></div></div><div class="job-meta"><span>⌖ '+esc(j.location)+', '+esc(j.country)+'</span><span> · '+esc(j.category)+'</span></div>'+(j.salary_text?'<strong>'+esc(j.salary_text)+'</strong>':'')+'<div class="job-desc">'+esc(desc).slice(0,260)+'</div><div class="job-foot"><small class="company">'+esc(j.employment_type||"")+'</small><a class="btn" href="mailto:'+encodeURIComponent(j.application_email||"")+'?subject='+encodeURIComponent(title)+'">Apply</a></div></article>';
   }).join(""):'<div class="empty">No current opportunities were found.</div>';
   var total=Number(data.total)||items.length,pages=Math.max(1,Math.ceil(total/20)),start=Math.max(1,Math.min(page-2,pages-4)),end=Math.min(pages,start+4),html='';
   if(pages>1){html+='<button class="page-btn" data-fallback-page="'+(page-1)+'" '+(page===1?'disabled':'')+'>‹</button>';for(var p=start;p<=end;p++)html+='<button class="page-btn '+(p===page?'active':'')+'" data-fallback-page="'+p+'">'+p+'</button>';html+='<button class="page-btn" data-fallback-page="'+(page+1)+'" '+(page===pages?'disabled':'')+'>›</button>'}
-  
   document.getElementById("jobPagination").innerHTML=html;
  }
  async function fetchPage(page){
   var params=new URLSearchParams({page:String(page),q:(document.getElementById("search")||{}).value||"",location:(document.getElementById("locationFilter")||{}).value||"",country:(document.getElementById("countryFilter")||{}).value||"",category:(document.getElementById("categoryFilter")||{}).value||""});
   var response=await fetch("/api/jobs?"+params.toString(),{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);var data=await response.json();draw(data,page);
  }
+ document.addEventListener("click",function(e){
+  var fav=e.target.closest("[data-fallback-favorite]");
+  if(fav){e.preventDefault();e.stopImmediatePropagation();var id=fav.getAttribute("data-fallback-favorite"),ids=savedIds(),at=ids.indexOf(id);if(at>=0)ids.splice(at,1);else ids.push(id);try{localStorage.setItem("salma-favorite-jobs",JSON.stringify(ids))}catch(err){}fav.classList.toggle("saved",ids.includes(id));fav.setAttribute("aria-pressed",String(ids.includes(id)));return}
+  var share=e.target.closest("[data-fallback-share]");
+  if(share){e.preventDefault();e.stopImmediatePropagation();var job=fallbackJobs[share.getAttribute("data-fallback-share")];if(!job)return;var title=(job.title&&(job.title.en||job.title.fr||job.title.ar))||"Job opportunity",url=new URL("/",location.origin);url.searchParams.set("job",String(job.id));url.hash="home";var link=url.toString(),payload={title:title+" · Salma Jobs",text:title+" — "+(job.employer_name||"")+" · "+(job.location||"")+", "+(job.country||""),url:link};if(navigator.share){navigator.share(payload).catch(function(err){if(err&&err.name!=="AbortError")console.warn(err)})}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(function(){alert("Job link copied.")}).catch(function(){window.prompt("Copy this job link:",link)})}else{window.prompt("Copy this job link:",link)}return}
+  var b=e.target.closest("[data-fallback-page]");if(!b||b.disabled)return;var p=Number(b.dataset.fallbackPage);if(p<1)return;fetchPage(p).then(function(){document.getElementById("jobs").scrollIntoView({behavior:"smooth",block:"start"})}).catch(function(){});
+ },true);
  setTimeout(function(){
   var list=document.getElementById("jobList");
   if(!list||!/loading\\s+opportunit/i.test(list.textContent||""))return;
   fetchPage(1).catch(function(){list.innerHTML='<div class="empty">We could not load opportunities. <button type="button" id="retryJobsLoad" class="btn">Try again</button></div>'});
  },2200);
- document.addEventListener("click",function(e){var b=e.target.closest("[data-fallback-page]");if(!b||b.disabled)return;var p=Number(b.dataset.fallbackPage);if(p<1)return;fetchPage(p).then(function(){document.getElementById("jobs").scrollIntoView({behavior:"smooth",block:"start"})}).catch(function(){})});
  document.addEventListener("click",function(e){if(e.target.closest("#retryJobsLoad"))location.reload()});
 })();
 </script>
