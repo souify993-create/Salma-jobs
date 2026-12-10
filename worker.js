@@ -3,6 +3,7 @@ const SUPABASE_URL = "https://vbgfpwhvxgcyehmhmlpn.supabase.co";
 const html = `<!doctype html>
 <html lang="en">
 <head>
+<meta name="google-site-verification" content="VTscQ-JHrCZTY_q0uqUHC38ETGVWDt5sm33qTQvmxAg">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#cf4d86"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="description" content="Find free job opportunities with Salma Jobs. Create your CV, explore career tools and discover work opportunities in Morocco and abroad.">
