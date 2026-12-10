@@ -650,53 +650,7 @@ body.desktop-mode .site-header .nav{max-width:1120px}
 .job-card-actions .share-btn{background:linear-gradient(145deg,#fff,#f3eaff)!important;color:#8150ad!important;border-color:#d9c4ed!important}
 @media(max-width:760px){.job-card-actions{width:40px!important;gap:8px!important}.job-card-actions .job-icon-btn{width:38px!important;height:38px!important}}
 </style>
-<script id="salma-job-actions-final">
-(function(){
-  var heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>';
-  var shareIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>';
-  function enhance(){
-    document.querySelectorAll('.job [data-job-favorite]').forEach(function(fav){
-      var card=fav.closest('.job'),top=fav.closest('.job-top');
-      if(!card||!top)return;
-      var actions=top.querySelector('.job-card-actions');
-      if(!actions){actions=document.createElement('div');actions.className='job-card-actions';top.appendChild(actions)}
-      if(fav.parentElement!==actions)actions.appendChild(fav);
-      fav.classList.add('job-icon-btn');
-      fav.setAttribute('aria-label','Save job');
-      fav.setAttribute('title','Save job');
-      fav.innerHTML=heart;
-      var share=actions.querySelector('[data-job-share]');
-      if(!share){
-        share=document.createElement('button');
-        share.type='button';
-        share.className='job-icon-btn share-btn';
-        share.setAttribute('data-job-share',fav.getAttribute('data-job-favorite')||'');
-        share.setAttribute('aria-label','Share job');
-        share.setAttribute('title','Share job');
-        share.innerHTML=shareIcon;
-        actions.appendChild(share);
-      }
-      if(!share.dataset.bound){
-        share.dataset.bound='1';
-        share.addEventListener('click',function(){
-          var id=share.getAttribute('data-job-share');
-          var title=(card.querySelector('h3')||{}).textContent||'Job opportunity';
-          var company=(card.querySelector('.company')||{}).textContent||'';
-          var url=new URL('/',location.origin);url.searchParams.set('job',id);url.hash='home';
-          var payload={title:title+' · Salma Jobs',text:title+' — '+company,url:url.toString()};
-          if(navigator.share){navigator.share(payload).catch(function(err){if(err&&err.name!=='AbortError')console.warn('Share failed',err)})}
-          else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url.toString()).then(function(){alert('Job link copied.')}).catch(function(){window.prompt('Copy this job link:',url.toString())})}
-          else{window.prompt('Copy this job link:',url.toString())}
-        });
-      }
-    });
-  }
-  enhance();
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhance);
-  var target=document.getElementById('jobList');
-  if(target&&window.MutationObserver)new MutationObserver(enhance).observe(target,{childList:true,subtree:true});
-})();
-</script>
+
 
 </body></html>`;
 
