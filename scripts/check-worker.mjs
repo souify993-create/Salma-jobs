@@ -11,7 +11,7 @@ assert.equal(pageResponse.status, 200, "homepage should render");
 const html = await pageResponse.text();
 
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-const inlineScripts = scripts.filter(([, attrs, code]) => !/\bsrc\s*=/.test(attrs) && code.trim());
+const inlineScripts = scripts.filter(([, attrs, code]) => !/\bsrc\s*=/.test(attrs) && !/application\/ld\+json/i.test(attrs) && code.trim());
 assert.ok(inlineScripts.length > 0, "inline application scripts should exist");
 for (const [, attrs, code] of inlineScripts) {
   try {
@@ -69,3 +69,7 @@ assert.ok(sitemap.includes("<loc>https://salma-jobs.idhemzirah.workers.dev/</loc
 assert.ok(html.includes('<link rel="canonical" href="https://salma-jobs.idhemzirah.workers.dev/">'), "homepage should declare a canonical URL");
 assert.ok(html.includes('<meta name="robots" content="index,follow'), "homepage should allow indexing");
 assert.ok(html.includes('"@type":"WebSite"') && html.includes('"name":"Salma Jobs"'), "homepage should include Salma Jobs structured data");
+const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+assert.ok(jsonLdMatch, "structured data script should exist");
+const structuredData = JSON.parse(jsonLdMatch[1]);
+assert.equal(structuredData.name, "Salma Jobs", "structured data should identify the site");
