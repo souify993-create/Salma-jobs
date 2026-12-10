@@ -447,20 +447,22 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
 <script id="salma-page-ad-slots">
 (function(){
  var targets=document.querySelectorAll('main#homeView [data-page],#cvView,#adminView');
- function slot(position){
+ function makeSlot(position){
   var el=document.createElement('div');el.className='ad-slot page-ad-slot page-ad-'+position;
   var label=document.createElement('strong');label.textContent='ADVERTISEMENT';
   var note=document.createElement('span');note.textContent='Advertising space · '+(position==='top'?'Top of page':'Bottom of page');
   el.append(label,note);el.setAttribute('aria-label','Advertisement space');return el;
  }
  targets.forEach(function(page){
-  if(!page.querySelector(':scope > .page-ad-top'))page.insertBefore(slot('top'),page.firstChild);
-  if(!page.querySelector(':scope > .page-ad-bottom'))page.appendChild(slot('bottom'));
+  var wrap=page.querySelector(':scope > .wrap');
+  if(!page.querySelector(':scope > .page-ad-top'))page.insertBefore(makeSlot('top'),wrap||page.firstChild);
+  if(!page.querySelector(':scope > .page-ad-bottom'))page.appendChild(makeSlot('bottom'));
  });
  var build=document.getElementById('buildAiPrompt'),copy=document.getElementById('copyAiPrompt'),output=document.getElementById('aiPromptOutput'),status=document.getElementById('aiPromptStatus');
  if(build&&output)build.addEventListener('click',function(){
-  var goal=document.getElementById('aiGoal').value,skills=(document.getElementById('aiSkills').value||'Not specified').trim();
-  output.value='Act as a practical career and small-business coach. My goal is to '+goal+'. My current skills, languages and available time: '+skills+'.\n\nCreate a realistic 30-day plan. Include: (1) the most promising specific service or job-search strategy, (2) the customer or employer to target, (3) free or low-cost tools, (4) a portfolio sample I can create in 48 hours, (5) a weekly schedule, (6) how to contact the first 10 potential clients or employers, (7) a fair starter pricing method if selling a service, (8) likely costs and risks, and (9) measurable weekly targets. Do not promise guaranteed income. State assumptions clearly and give actions I can complete with limited resources. Answer in clear practical language.';
+  var goal=(document.getElementById('aiGoal')||{}).value||'find work or build income';
+  var skills=((document.getElementById('aiSkills')||{}).value||'Not specified').trim();
+  output.value=['Act as a practical career and small-business coach. My goal is to '+goal+'.','My current skills, languages and available time: '+skills+'.','Create a realistic 30-day plan with a specific strategy, target employers or customers, free or low-cost tools, a portfolio sample I can create in 48 hours, a weekly schedule, outreach to the first 10 prospects, fair starter pricing if relevant, likely costs and risks, and measurable weekly targets. Do not promise guaranteed income. State assumptions clearly and give actions for limited resources.'].join(' ');
   if(status)status.textContent='Your prompt is ready. Copy it into the AI tool you prefer.';
  });
  if(copy&&output)copy.addEventListener('click',async function(){
@@ -528,7 +530,100 @@ footer{margin-top:auto}
  document.getElementById("runAtsCheck").addEventListener("click",run);
 })();
 </script>
-</body></html>`;
+<style id="salma-tools-repair-styles">
+.converter-pane{display:none!important}.converter-pane.active{display:block!important}
+.cv-choice{cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+.cv-choice.selected{border:2px solid #b43f73!important;background:#fff1f6!important;box-shadow:0 5px 18px rgba(180,63,115,.12)}
+.sj-dynamic-entry{border:1px solid #edd5e0;background:#fffafd;border-radius:13px;padding:13px;margin:12px 0}
+.sj-dynamic-entry .sj-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sj-dynamic-entry label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+.sj-dynamic-entry input,.sj-dynamic-entry textarea{width:100%;min-width:0}
+.sj-dynamic-entry .sj-remove{margin-top:10px}
+.sj-skill-chip{display:inline-flex;align-items:center;gap:8px;background:#fbe7f0;color:#7c3154;border-radius:30px;padding:7px 10px;margin:5px;font-size:13px}
+.sj-skill-chip button{border:0;background:transparent;color:inherit;font-weight:900}
+.page-ad-slot{display:flex!important;min-height:100px!important;width:min(1120px,calc(100% - 36px));margin:18px auto!important;border:1px dashed #e7c9d6;border-radius:15px;background:#fffafd;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#9a8791;text-align:center}
+@media(max-width:760px){.sj-dynamic-entry .sj-fields{grid-template-columns:1fr}.page-ad-slot{width:calc(100% - 32px);min-height:84px!important;margin:14px auto!important}}
+</style>
+<script id="salma-tools-independent-repair">
+(function(){
+ 'use strict';
+ var $=function(id){return document.getElementById(id)};
+ var cv=document.getElementById('cvView');
+ if(cv){
+  var exp=[],edu=[],skills=[],style='standard',photo='';
+  function field(label,key,value,kind){
+   var wrap=document.createElement('div'),lab=document.createElement('label'),input;
+   lab.textContent=label;input=(kind==='textarea'?document.createElement('textarea'):document.createElement('input'));
+   input.className='field';input.dataset.key=key;input.value=value||'';if(kind&&kind!=='textarea')input.type=kind;
+   wrap.append(lab,input);return wrap;
+  }
+  function renderList(type){
+   var arr=type==='experience'?exp:edu,host=$(type==='experience'?'cvExperienceList':'cvEducationList');
+   if(!host)return;host.innerHTML='';
+   arr.forEach(function(item,i){
+    var card=document.createElement('div');card.className='sj-dynamic-entry';card.dataset.sjType=type;card.dataset.sjIndex=i;
+    var heading=document.createElement('strong');heading.textContent=(type==='experience'?'Experience ':'Education ')+(i+1);card.append(heading);
+    var grid=document.createElement('div');grid.className='sj-fields';
+    if(type==='experience'){grid.append(field('Job title','title',item.title),field('Company','company',item.company),field('Location','location',item.location),field('Start date','start',item.start,'month'),field('End date','end',item.end,'month'),field('Achievements / description','description',item.description,'textarea'))}
+    else{grid.append(field('Degree / qualification','degree',item.degree),field('School / institution','school',item.school),field('Location','location',item.location),field('Start date','start',item.start,'month'),field('End date','end',item.end,'month'),field('Details','description',item.description,'textarea'))}
+    card.append(grid);var remove=document.createElement('button');remove.type='button';remove.className='btn ghost sj-remove';remove.textContent='Remove';remove.addEventListener('click',function(){arr.splice(i,1);renderList(type)});card.append(remove);
+    card.addEventListener('input',function(e){var k=e.target.dataset.key;if(k)item[k]=e.target.value});host.append(card);
+   });
+  }
+  var addExp=$('addExperience'),addEdu=$('addEducation'),addSkill=$('addSkill');
+  if(addExp)addExp.onclick=function(){exp.push({});renderList('experience')};
+  if(addEdu)addEdu.onclick=function(){edu.push({});renderList('education')};
+  if(addSkill)addSkill.onclick=function(){var input=$('cvSkillInput'),v=input&&input.value.trim();if(!v)return;if(!skills.includes(v))skills.push(v);input.value='';renderSkills()};
+  function renderSkills(){var host=$('cvSkillTags');if(!host)return;host.innerHTML='';skills.forEach(function(v,i){var chip=document.createElement('span');chip.className='sj-skill-chip';chip.append(document.createTextNode(v));var b=document.createElement('button');b.type='button';b.textContent='×';b.addEventListener('click',function(){skills.splice(i,1);renderSkills()});chip.append(b);host.append(chip)})}
+  var skillInput=$('cvSkillInput');if(skillInput)skillInput.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(addSkill)addSkill.click()}};
+  document.querySelectorAll('[data-cv-style]').forEach(function(b){b.onclick=function(){style=b.dataset.cvStyle;document.querySelectorAll('[data-cv-style]').forEach(function(x){x.classList.toggle('selected',x===b)});var photoInput=$('cvPhoto');if(photoInput)photoInput.disabled=style==='ats';var card=cv.querySelector('.cv-builder-card');if(card)card.dataset.cvStyle=style;var status=cv.querySelector('.cv-style-status');if(!status){status=document.createElement('p');status.className='cv-style-status sub';var grid=cv.querySelector('.cv-choice-grid');if(grid)grid.after(status)}if(status)status.textContent=style==='ats'?'ATS format selected: clean, single-column, text-first CV.':'Standard format selected: elegant layout with optional profile photo.';}});
+  if($('cvPhoto'))$('cvPhoto').onchange=function(e){var f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>2*1024*1024){alert('Image must be under 2 MB');e.target.value='';return}var reader=new FileReader();reader.onload=function(){photo=reader.result;var img=$('cvPhotoPreview');if(img){img.src=photo;img.classList.remove('hidden')}};reader.readAsDataURL(f)};
+  if($('cvPhotoRemove'))$('cvPhotoRemove').onclick=function(){photo='';if($('cvPhoto'))$('cvPhoto').value='';if($('cvPhotoPreview'))$('cvPhotoPreview').classList.add('hidden')};
+  function text(id){return $(id)?$(id).value.trim():''}
+  function preview(){
+   var blocks=[];
+   function section(name,content){if(content)blocks.push('<section><h2>'+name+'</h2>'+content+'</section>')}
+   section('Professional summary','<p>'+text('cvSummary')+'</p>');
+   section('Work experience',exp.map(function(x){return '<h3>'+[x.title,x.company].filter(Boolean).join(' — ')+'</h3><p>'+[x.location,x.start,x.end].filter(Boolean).join(' · ')+'</p><p>'+x.description+'</p>'}).join(''));
+   section('Education',edu.map(function(x){return '<h3>'+[x.degree,x.school].filter(Boolean).join(' — ')+'</h3><p>'+[x.location,x.start,x.end].filter(Boolean).join(' · ')+'</p><p>'+x.description+'</p>'}).join(''));
+   section('Skills','<p>'+skills.join(' · ')+'</p>');section('Languages','<p>'+text('cvLanguages')+'</p>');section('Certificates','<p>'+text('cvCertifications')+'</p>');
+   var esc=function(v){return String(v||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+   var html='<article class="cv-sheet '+(style==='ats'?'ats-cv':'standard-cv')+'"><header><h1>'+esc(text('cvName')||'Your Name')+'</h1><h3>'+esc(text('cvProfessionalTitle'))+'</h3><p>'+['cvEmail','cvPhone','cvCity','cvLinkedin'].map(text).filter(Boolean).map(esc).join(' · ')+'</p>'+(style==='standard'&&photo?'<img src="'+photo+'" style="max-width:110px;border-radius:50%">':'')+'</header>'+blocks.join('')+'</article>';
+   var host=$('cvPreviewArea');if(host)host.innerHTML=html;
+  }
+  if($('cvPreview'))$('cvPreview').onclick=preview;
+  if($('cvPrint'))$('cvPrint').onclick=function(){preview();window.print()};
+  var atsButton=$('runAtsCheck');if(atsButton)atsButton.onclick=function(){
+   var job=text('cvTargetJob').toLowerCase(),content=[text('cvName'),text('cvProfessionalTitle'),text('cvSummary'),text('cvLanguages'),text('cvCertifications')].concat(skills);
+   exp.concat(edu).forEach(function(x){content.push.apply(content,Object.values(x))});
+   var cvText=content.join(' ').toLowerCase(),words=[...new Set(job.replace(/[^a-z0-9+#. ]/gi,' ').split(/s+/).filter(function(w){return w.length>2}))];
+   var matched=words.filter(function(w){return cvText.includes(w)}),missing=words.filter(function(w){return !cvText.includes(w)}),score=words.length?Math.round(matched.length/words.length*100):0;
+   var out=$('atsOutput');if(out)out.innerHTML=job?'<strong>'+score+'/100 keyword match</strong><p>Matched: '+matched.slice(0,30).join(', ')+'</p><p>Missing: '+missing.slice(0,30).join(', ')+'</p><small>Indicative only. Add missing skills only when they accurately describe your experience.</small>':'Paste a job description first.';
+  };
+ }
+ // Converter tabs are handled independently of the main page script.
+ var tabButtons=[...document.querySelectorAll('[data-converter-tab]')],panes=[...document.querySelectorAll('[data-converter-pane]')];
+ function activateTab(name){tabButtons.forEach(function(b){var on=b.dataset.converterTab===name;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false')});panes.forEach(function(p){p.classList.toggle('active',p.dataset.converterPane===name);p.style.display=p.dataset.converterPane===name?'block':'none'})}
+ tabButtons.forEach(function(b){b.type='button';b.addEventListener('click',function(e){e.preventDefault();activateTab(b.dataset.converterTab)})});
+ if(tabButtons.length){var active=tabButtons.find(function(b){return b.classList.contains('active')})||tabButtons[0];activateTab(active.dataset.converterTab)}
+ var categories=$('unitCategory'),unitValue=$('unitValue'),from=$('unitFrom'),to=$('unitTo'),unitResult=$('unitResult'),unitFormula=$('unitFormula');
+ var units={mass:{kg:1,g:.001,mg:.000001,tonne:1000,lb:.45359237,oz:.028349523125},length:{m:1,km:1000,cm:.01,mm:.001,inch:.0254,ft:.3048,mile:1609.344},area:{m2:1,km2:1e6,cm2:.0001,hectare:10000,acre:4046.8564224},volume:{L:1,mL:.001,m3:1000,US_gallon:3.785411784},speed:{m_s:1,km_h:1/3.6,mile_h:.44704},time:{second:1,minute:60,hour:3600,day:86400},data:{bit:1,byte:8,KB:8000,MB:8e6,GB:8e9},pressure:{Pa:1,kPa:1000,bar:1e5,psi:6894.757},power:{W:1,kW:1000,MW:1e6},energy:{J:1,kJ:1000,cal:4.184,kcal:4184,Wh:3600,kWh:3600000}};
+ function updateUnitOptions(){if(!categories||!from||!to)return;var cat=categories.value,keys=cat==='temperature'?['C','F','K']:Object.keys(units[cat]||units.mass);[from,to].forEach(function(sel,i){var old=sel.value;sel.innerHTML=keys.map(function(k){return '<option value="'+k+'">'+k+'</option>'}).join('');if(keys.includes(old))sel.value=old;else sel.value=keys[Math.min(i,keys.length-1)]});calculateUnits()}
+ function calculateUnits(){if(!categories||!unitValue||!from||!to||!unitResult)return;var cat=categories.value,v=Number(unitValue.value)||0,f=from.value,t=to.value,n;if(cat==='temperature'){var c=f==='C'?v:f==='F'?(v-32)*5/9:v-273.15;n=t==='C'?c:t==='F'?c*9/5+32:c+273.15}else n=v*(units[cat]||units.mass)[f]/(units[cat]||units.mass)[t];unitResult.textContent=Number(n.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:8})+' '+t;if(unitFormula)unitFormula.textContent=v+' '+f+' = '+n+' '+t}
+ if(categories){categories.onchange=updateUnitOptions;updateUnitOptions()}[unitValue,from,to].forEach(function(el){if(el)el.addEventListener('input',calculateUnits)});
+ var amount=$('currencyAmount'),selFrom=$('currencyFrom'),selTo=$('currencyTo'),result=$('currencyResult'),label=$('currencyResultLabel'),meta=$('currencyRateMeta');
+ var currencyList={EUR:'Euro',USD:'US Dollar',MAD:'Moroccan Dirham',GBP:'Pound Sterling',CAD:'Canadian Dollar',AUD:'Australian Dollar',CHF:'Swiss Franc',JPY:'Japanese Yen',AED:'UAE Dirham',SAR:'Saudi Riyal',QAR:'Qatari Riyal',TRY:'Turkish Lira',INR:'Indian Rupee',CNY:'Chinese Yuan',NZD:'New Zealand Dollar',SEK:'Swedish Krona',NOK:'Norwegian Krone',DKK:'Danish Krone',ZAR:'South African Rand'};
+ async function currencyConvert(){if(!amount||!selFrom||!selTo||!result)return;var n=Number(amount.value)||0,f=selFrom.value,t=selTo.value;if(!f||!t)return;if(f===t){result.textContent=n+' '+t;if(meta)meta.textContent='Same currency';return}result.textContent='Loading…';try{var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},9000);var response=await fetch('https://api.frankfurter.dev/v1/latest?base='+encodeURIComponent(f)+'&symbols='+encodeURIComponent(t),{signal:controller.signal});clearTimeout(timer);if(!response.ok)throw Error('Rates unavailable');var data=await response.json(),rate=data.rates&&data.rates[t];if(!rate)throw Error('Currency pair unavailable');if(label)label.textContent=n+' '+f+' =';result.textContent=(n*rate).toLocaleString(undefined,{maximumFractionDigits:4})+' '+t;if(meta)meta.textContent='1 '+f+' = '+rate+' '+t+' · Reference date '+data.date}catch(err){result.textContent='Rates temporarily unavailable';if(meta)meta.textContent='Check your connection or try another currency pair. No estimated rate is shown.'}}
+ if(selFrom&&selTo){var options=Object.keys(currencyList).map(function(k){return '<option value="'+k+'">'+k+' — '+currencyList[k]+'</option>'}).join('');selFrom.innerHTML=options;selTo.innerHTML=options;selFrom.value='EUR';selTo.value='MAD';}
+ if($('convertCurrency'))$('convertCurrency').onclick=currencyConvert;if($('refreshCurrency'))$('refreshCurrency').onclick=currencyConvert;if(amount)amount.oninput=currencyConvert;if(selFrom)selFrom.onchange=currencyConvert;if(selTo)selTo.onchange=currencyConvert;
+ if($('swapCurrencies'))$('swapCurrencies').onclick=function(){var v=selFrom.value;selFrom.value=selTo.value;selTo.value=v;currencyConvert()};
+ if(amount&&selFrom&&selTo)currencyConvert();
+ var pdfInput=$('pdfInput'),pdfOutput=$('pdfOutput'),toPdfInput=$('toPdfInput'),status=$('fileConvertStatus');
+ function download(data,name,type){var url=URL.createObjectURL(new Blob([data],{type:type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(url)},1500)}
+ if($('convertPdfOut'))$('convertPdfOut').onclick=async function(){var f=pdfInput&&pdfInput.files[0];if(!f){if(status)status.textContent='Select a PDF first.';return}if(!window.pdfjsLib){if(status)status.textContent='PDF reader is unavailable. Refresh and retry.';return}try{var pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,mode=pdfOutput.value,out='';for(var i=1;i<=pdf.numPages;i++){var page=await pdf.getPage(i),content=await page.getTextContent();out+='\n\n--- Page '+i+' ---\n'+content.items.map(function(x){return x.str}).join(' ')}download(out,mode==='txt'?'converted.txt':mode==='doc'?'converted.doc':'converted.csv',mode==='txt'?'text/plain':mode==='doc'?'application/msword':'text/csv');if(status)status.textContent='Conversion complete. Scanned PDFs may require OCR.'}catch(e){if(status)status.textContent='Unable to read this PDF.'}};
+ if($('convertToPdf'))$('convertToPdf').onclick=async function(){var files=toPdfInput&&toPdfInput.files;if(!files||!files.length){if(status)status.textContent='Choose a file first.';return}if(!window.jspdf||!window.jspdf.jsPDF){if(status)status.textContent='PDF writer is unavailable. Refresh and retry.';return}try{var doc=new window.jspdf.jsPDF(),f=files[0],txt='';if(/\.txt$/i.test(f.name)||f.type==='text/plain')txt=await f.text();else if(/\.html?$/i.test(f.name))txt=(await f.text()).replace(/<[^>]*>/g,' ');else if(/\.docx$/i.test(f.name)&&window.mammoth){var ab=await f.arrayBuffer(),res=await window.mammoth.extractRawText({arrayBuffer:ab});txt=res.value}else if(f.type==='image/png'||f.type==='image/jpeg'){var data=await new Promise(function(resolve,reject){var rd=new FileReader();rd.onload=function(){resolve(rd.result)};rd.onerror=reject;rd.readAsDataURL(f)});doc.addImage(data,f.type==='image/png'?'PNG':'JPEG',10,10,190,130);doc.save('converted-document.pdf');if(status)status.textContent='PDF created.';return}else throw Error('Supported inputs: TXT, HTML, DOCX, JPG and PNG.');var lines=doc.splitTextToSize(txt,180);var y=12;lines.forEach(function(line){if(y>280){doc.addPage();y=12}doc.text(line,12,y);y+=7});doc.save('converted-document.pdf');if(status)status.textContent='PDF created. Complex formatting may not be preserved.'}catch(e){if(status)status.textContent=e.message||'Conversion failed.'}};
+})();
+</script></body></html>`;
 
 export default {
   async fetch(request, env) {
