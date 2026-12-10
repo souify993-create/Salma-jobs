@@ -59,11 +59,13 @@ console.log("Salma Jobs CI checks passed: inline JavaScript, CV, conversions, la
 
 const robotsResponse = await worker.fetch(request("/robots.txt"), { SUPABASE_ANON_KEY: "ci-placeholder" });
 assert.equal(robotsResponse.status, 200, "robots.txt should be served");
-assert.match(await robotsResponse.text(), /Sitemap: https:\/\/salma-jobs\.idhemzirah\.workers\.dev\/sitemap\.xml/, "robots.txt should point to the sitemap");
+const robots = await robotsResponse.text();
+assert.ok(robots.includes("Sitemap: https://salma-jobs.idhemzirah.workers.dev/sitemap.xml"), "robots.txt should point to the sitemap");
+assert.ok(robots.includes("\nAllow: /"), "robots.txt should contain a crawl allow rule");
 const sitemapResponse = await worker.fetch(request("/sitemap.xml"), { SUPABASE_ANON_KEY: "ci-placeholder" });
 assert.equal(sitemapResponse.status, 200, "sitemap.xml should be served");
 const sitemap = await sitemapResponse.text();
-assert.match(sitemap, /<urlset[\\s\\S]*<loc>https:\/\/salma-jobs\.idhemzirah\.workers\.dev\//, "sitemap should contain the canonical homepage");
-assert.match(html, /<link rel="canonical" href="https:\/\/salma-jobs\.idhemzirah\.workers\.dev\/">/, "homepage should declare a canonical URL");
-assert.match(html, /<meta name="robots" content="index,follow/, "homepage should allow indexing");
-assert.match(html, /<script type="application\\/ld\\+json">[\\s\\S]*"name":"Salma Jobs"/, "homepage should include Salma Jobs structured data");
+assert.ok(sitemap.includes("<loc>https://salma-jobs.idhemzirah.workers.dev/</loc>"), "sitemap should contain the canonical homepage");
+assert.ok(html.includes('<link rel="canonical" href="https://salma-jobs.idhemzirah.workers.dev/">'), "homepage should declare a canonical URL");
+assert.ok(html.includes('<meta name="robots" content="index,follow'), "homepage should allow indexing");
+assert.ok(html.includes('"@type":"WebSite"') && html.includes('"name":"Salma Jobs"'), "homepage should include Salma Jobs structured data");
