@@ -37,6 +37,11 @@ assert.ok(mainScript.includes('data-job-share'), "job share handler markup must 
 const manifestResponse = await worker.fetch(request("/manifest.webmanifest"), { SUPABASE_ANON_KEY: "ci-placeholder" });
 assert.equal(manifestResponse.status, 200, "PWA manifest should be served");
 const manifest = await manifestResponse.json();
+assert.ok(manifest.icons.some((icon) => icon.src === "/icon.svg" && icon.sizes === "any" && icon.type === "image/svg+xml"), "Scalable SVG app icon must be declared");
+const svgResponse = await worker.fetch(request("/icon.svg"), { SUPABASE_ANON_KEY: "ci-placeholder" });
+assert.equal(svgResponse.status, 200, "SVG app icon should be served");
+const svgText = await svgResponse.text();
+assert.ok(svgText.includes("<svg") && svgText.includes("Salma Jobs") && !svgText.includes(">S</text>"), "SVG should contain the Salma Jobs logo, not a letter placeholder");
 assert.ok(manifest.icons.some((icon) => icon.sizes === "192x192" && icon.type === "image/png"), "192px PNG icon must be declared");
 assert.ok(manifest.icons.some((icon) => icon.sizes === "512x512" && icon.type === "image/png"), "512px PNG icon must be declared");
 

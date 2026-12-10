@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Salma Jobs</title>
+  <defs>
+    <linearGradient id="bg" x1="52" y1="30" x2="454" y2="486" gradientUnits="userSpaceOnUse"><stop stop-color="#F47EAD"/><stop offset=".52" stop-color="#D94F8C"/><stop offset="1" stop-color="#A92F70"/></linearGradient>
+    <linearGradient id="paper" x1="150" y1="112" x2="360" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF0F6"/></linearGradient>
+    <filter id="shadow" x="94" y="70" width="340" height="390" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="13"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="420" cy="102" r="62" fill="#FFFFFF" opacity=".10"/><circle cx="91" cy="400" r="88" fill="#FFFFFF" opacity=".08"/>
+  <path d="M171 121h119l69 69v190c0 19-15 34-34 34H171c-19 0-34-15-34-34V155c0-19 15-34 34-34Z" fill="#6E1E4B" opacity=".20" filter="url(#shadow)"/>
+  <path d="M170 108h121l72 72v202c0 21-17 38-38 38H170c-21 0-38-17-38-38V146c0-21 17-38 38-38Z" fill="url(#paper)"/>
+  <path d="M291 108v49c0 13 10 23 23 23h49" fill="#F8D9E7" stroke="#EBC0D3" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="177" y="229" width="30" height="104" rx="15" fill="#F3B5CF"/><rect x="225" y="272" width="30" height="61" rx="15" fill="#E77BA8"/><rect x="273" y="244" width="30" height="89" rx="15" fill="#CF4D86"/>
+  <path d="m183 218 62-42 44 18 55-57" fill="none" stroke="#A92F70" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="m319 137 25-5-5 25" fill="none" stroke="#A92F70" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M362 244c0 0 9 21 30 30-21 9-30 30-30 30s-9-21-30-30c21-9 30-30 30-30Z" fill="#F3A8C5"/>
+  <circle cx="180" cy="374" r="8" fill="#E77BA8"/><path d="M204 374h103" stroke="#EBC0D3" stroke-width="10" stroke-linecap="round"/>
+</svg>
