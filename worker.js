@@ -592,6 +592,54 @@ footer{margin-top:auto}
 .page-ad-slot{display:flex!important;min-height:100px!important;width:min(1120px,calc(100% - 36px));margin:18px auto!important;border:1px dashed #e7c9d6;border-radius:15px;background:#fffafd;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#9a8791;text-align:center}
 @media(max-width:760px){.sj-dynamic-entry .sj-fields{grid-template-columns:1fr}.page-ad-slot{width:calc(100% - 32px);min-height:84px!important;margin:14px auto!important}}
 </style>
+
+<style id="salma-desktop-mode-toggle">
+.desktop-mode-btn{width:40px;height:40px;min-width:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e6c5d4!important;border-radius:12px!important;background:#fff!important;color:#a43d6d!important;box-shadow:none!important}
+.desktop-mode-btn svg{width:19px;height:19px;display:block}
+.desktop-mode-btn:focus-visible{outline:3px solid #e8a9c4;outline-offset:2px}
+body.desktop-mode .site-header .nav{max-width:1120px}
+@media(max-width:760px){.desktop-mode-btn{width:36px;height:36px;min-width:36px}}
+</style>
+<script id="salma-desktop-mode-toggle">
+(function(){
+  var viewport=document.querySelector('meta[name="viewport"]');
+  var install=document.getElementById('installBtn');
+  if(!viewport||!install||document.getElementById('desktopModeBtn'))return;
+  var mobileViewport=viewport.getAttribute('content')||'width=device-width, initial-scale=1, viewport-fit=cover';
+  var button=document.createElement('button');
+  button.type='button';
+  button.id='desktopModeBtn';
+  button.className='btn ghost desktop-mode-btn';
+  button.setAttribute('aria-label','Switch to desktop layout');
+  button.setAttribute('title','Desktop layout');
+  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
+  install.parentNode.insertBefore(button,install.nextSibling);
+  function setDesktopMode(enabled){
+    document.body.classList.toggle('desktop-mode',enabled);
+    if(enabled){
+      var screenWidth=(window.screen&&window.screen.width)||window.innerWidth||390;
+      var scale=Math.min(1,Math.max(.25,screenWidth/1200));
+      viewport.setAttribute('content','width=1200, initial-scale='+scale+', maximum-scale=1, viewport-fit=cover');
+      button.setAttribute('aria-label','Switch to mobile layout');
+      button.setAttribute('title','Mobile layout');
+      button.setAttribute('aria-pressed','true');
+    }else{
+      viewport.setAttribute('content',mobileViewport);
+      button.setAttribute('aria-label','Switch to desktop layout');
+      button.setAttribute('title','Desktop layout');
+      button.setAttribute('aria-pressed','false');
+    }
+    try{localStorage.setItem('salma-jobs-desktop-mode',enabled?'1':'0')}catch(e){}
+  }
+  button.addEventListener('click',function(){
+    setDesktopMode(!document.body.classList.contains('desktop-mode'));
+  });
+  var saved=false;
+  try{saved=localStorage.getItem('salma-jobs-desktop-mode')==='1'}catch(e){}
+  if(saved)setDesktopMode(true);else button.setAttribute('aria-pressed','false');
+})();
+</script>
+
 </body></html>`;
 
 export default {
