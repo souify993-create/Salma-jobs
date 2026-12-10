@@ -668,16 +668,18 @@ body.desktop-mode .site-header .nav{max-width:1120px}
  function apply(){
   var mobile=window.matchMedia&&window.matchMedia("(max-width:760px)").matches&&!document.body.classList.contains("desktop-mode");
   document.querySelectorAll(".job-card-actions").forEach(function(group){
-   group.style.setProperty("width",mobile?"58px":"40px","important");
-   group.style.setProperty("gap",mobile?"10px":"8px","important");
-   group.style.setProperty("flex-basis",mobile?"58px":"40px","important");
+   group.style.setProperty("width",mobile?"80px":"40px","important");
+   group.style.setProperty("gap",mobile?"7px":"8px","important");
+   group.style.setProperty("flex-basis",mobile?"80px":"40px","important");
+   group.style.setProperty("flex-direction",mobile?"row":"column","important");
+   group.style.setProperty("align-items","center","important");
    group.querySelectorAll(".job-icon-btn").forEach(function(btn){
-    var size=mobile?"54px":"40px";
+    var size=mobile?"36px":"40px";
     btn.style.setProperty("width",size,"important");btn.style.setProperty("height",size,"important");btn.style.setProperty("min-width",size,"important");btn.style.setProperty("border-radius","50%","important");
-    var svg=btn.querySelector("svg");if(svg){svg.style.setProperty("width",mobile?"28px":"20px","important");svg.style.setProperty("height",mobile?"28px":"20px","important")}
+    var svg=btn.querySelector("svg");if(svg){svg.style.setProperty("width",mobile?"18px":"20px","important");svg.style.setProperty("height",mobile?"18px":"20px","important")}
    });
   });
-  document.querySelectorAll(".job-top").forEach(function(top){top.style.setProperty("padding-right",mobile?"70px":"52px","important")});
+  document.querySelectorAll(".job-top").forEach(function(top){top.style.setProperty("padding-right",mobile?"94px":"52px","important")});
  }
  apply();window.addEventListener("resize",apply,{passive:true});window.addEventListener("orientationchange",apply,{passive:true});
  new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});
