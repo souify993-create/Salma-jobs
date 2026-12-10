@@ -294,8 +294,39 @@ function calculateExpenseBreakdown(){const fields=["Rent","Food","Transport","Ut
 const labels={kg:"Kilograms",g:"Grams",mg:"Milligrams",tonne:"Metric tonnes",lb:"Pounds",oz:"Ounces",stone:"Stone",m:"Metres",km:"Kilometres",cm:"Centimetres",mm:"Millimetres",inch:"Inches",ft:"Feet",yd:"Yards",mile:"Miles",m2:"Square metres",km2:"Square kilometres",cm2:"Square centimetres",hectare:"Hectares",acre:"Acres",ft2:"Square feet",L:"Litres",mL:"Millilitres",m3:"Cubic metres",US_gallon:"US gallons",UK_gallon:"UK gallons",cup:"Cups",pint:"Pints",m_s:"Metres/second",km_h:"Kilometres/hour",mile_h:"Miles/hour",knot:"Knots",second:"Seconds",minute:"Minutes",hour:"Hours",day:"Days",week:"Weeks",bit:"Bits",byte:"Bytes",KB:"KB",MB:"MB",GB:"GB",TB:"TB",KiB:"KiB",MiB:"MiB",GiB:"GiB",Pa:"Pascals",kPa:"Kilopascals",bar:"Bar",psi:"PSI",atm:"Atmospheres",mmHg:"mmHg",W:"Watts",kW:"Kilowatts",MW:"Megawatts",hp:"Horsepower",J:"Joules",kJ:"Kilojoules",cal:"Calories",kcal:"Kilocalories",Wh:"Watt-hours",kWh:"Kilowatt-hours"};
 function updateUnits(){const cat=$("unitCategory").value,keys=cat==="temperature"?["C","F","K"]:Object.keys(units[cat]);for(const id of ["unitFrom","unitTo"])$(id).innerHTML=keys.map((k,i)=>'<option value="'+k+'" '+(id==="unitTo"&&i===1?"selected":"")+'>'+ (labels[k]||({C:"Celsius",F:"Fahrenheit",K:"Kelvin"}[k]||k))+'</option>').join("");calcUnits()}
 function calcUnits(){const cat=$("unitCategory").value,v=Number($("unitValue").value)||0,f=$("unitFrom").value,t=$("unitTo").value;let n;if(cat==="temperature"){const c=f==="C"?v:f==="F"?(v-32)*5/9:v-273.15;n=t==="C"?c:t==="F"?c*9/5+32:c+273.15}else n=v*units[cat][f]/units[cat][t];$("unitResult").textContent=Number(n.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:8})+" "+t;$("unitFormula").textContent=v+" "+f+" = "+n+" "+t}
-async function loadCurrencies(){try{const r=await fetch("https://api.frankfurter.dev/v1/currencies");if(!r.ok)throw Error();const data=await r.json(),opts=Object.entries(data).sort().map(([k,v])=>'<option value="'+k+'">'+k+" — "+safe(v)+'</option>').join("");$("currencyFrom").innerHTML=opts;$("currencyTo").innerHTML=opts;$("currencyFrom").value="EUR";$("currencyTo").value="MAD";await convertMoney()}catch(e){$("currencyResult").textContent="Rates unavailable";$("currencyRateMeta").textContent="Please retry when online."}}
-async function convertMoney(){const n=Number($("currencyAmount").value)||0,f=$("currencyFrom").value,t=$("currencyTo").value;if(!f||!t)return;if(f===t){$("currencyResult").textContent=n+" "+t;$("currencyRateMeta").textContent="Same currency";return}try{$("currencyResult").textContent="Loading…";const r=await fetch("https://api.frankfurter.dev/v1/latest?base="+f+"&symbols="+t);if(!r.ok)throw Error();const d=await r.json(),rate=d.rates[t];$("currencyResultLabel").textContent=n+" "+f+" =";$("currencyResult").textContent=(n*rate).toLocaleString(undefined,{maximumFractionDigits:4})+" "+t;$("currencyRateMeta").textContent="1 "+f+" = "+rate+" "+t+" · Reference date "+d.date}catch(e){$("currencyResult").textContent="Pair unavailable";$("currencyRateMeta").textContent="Choose another currency pair."}}
+let currencyRateCache={};
+const currencyNames={MAD:"Moroccan Dirham",EUR:"Euro",USD:"US Dollar",GBP:"Pound Sterling",CAD:"Canadian Dollar",AUD:"Australian Dollar",AED:"UAE Dirham",SAR:"Saudi Riyal",QAR:"Qatari Riyal",CHF:"Swiss Franc",JPY:"Japanese Yen",CNY:"Chinese Yuan",INR:"Indian Rupee",TRY:"Turkish Lira",NZD:"New Zealand Dollar",ZAR:"South African Rand"};
+async function loadCurrencies(){
+ try{
+  const r=await fetch("https://open.er-api.com/v6/latest/EUR");
+  if(!r.ok)throw Error("Currency provider unavailable");
+  const data=await r.json();if(data.result!=="success"||!data.rates)throw Error("Invalid rates response");
+  currencyRateCache.EUR=data;
+  const codes=Object.keys(data.rates).sort();
+  const opts=codes.map(k=>'<option value="'+k+'">'+k+' — '+safe(currencyNames[k]||k)+'</option>').join("");
+  $("currencyFrom").innerHTML=opts;$("currencyTo").innerHTML=opts;
+  $("currencyFrom").value="EUR";$("currencyTo").value="MAD";
+  await convertMoney();
+ }catch(e){$("currencyResult").textContent="Rates temporarily unavailable";$("currencyRateMeta").textContent="Please check your connection and refresh. The currency provider may be temporarily unavailable."}
+}
+async function convertMoney(){
+ const n=Number($("currencyAmount").value)||0,f=$("currencyFrom").value,t=$("currencyTo").value;
+ if(!f||!t)return;
+ if(f===t){$("currencyResultLabel").textContent=n+" "+f+" =";$("currencyResult").textContent=n.toLocaleString()+" "+t;$("currencyRateMeta").textContent="Same currency";return}
+ try{
+  $("currencyResult").textContent="Loading…";
+  if(!currencyRateCache[f]){
+   const r=await fetch("https://open.er-api.com/v6/latest/"+encodeURIComponent(f));
+   if(!r.ok)throw Error("Rates unavailable");
+   const data=await r.json();if(data.result!=="success"||!data.rates)throw Error("Invalid rates response");
+   currencyRateCache[f]=data;
+  }
+  const data=currencyRateCache[f],rate=Number(data.rates[t]);if(!Number.isFinite(rate)||rate<=0)throw Error("Currency pair unavailable");
+  $("currencyResultLabel").textContent=n+" "+f+" =";
+  $("currencyResult").textContent=(n*rate).toLocaleString(undefined,{maximumFractionDigits:4})+" "+t;
+  $("currencyRateMeta").textContent="1 "+f+" = "+rate+" "+t+" · Updated "+(data.time_last_update_utc||"latest available");
+ }catch(e){$("currencyResult").textContent="Rates temporarily unavailable";$("currencyRateMeta").textContent="This currency pair could not be loaded. Please retry shortly."}
+}
 function downloadFile(data,name,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 async function pdfToOther(){const f=$("pdfInput").files[0];if(!f)return $("fileConvertStatus").textContent="Select a PDF first.";if(!window.pdfjsLib)return $("fileConvertStatus").textContent="PDF reader is loading; retry shortly.";try{const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,mode=$("pdfOutput").value;let out="";if(mode==="png"){for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),v=p.getViewport({scale:1.5}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="page-"+i+".png";a.click()}$("fileConvertStatus").textContent="Exported "+pdf.numPages+" page images.";return}for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),t=await p.getTextContent();out+="\\n\\n--- Page "+i+" ---\\n"+t.items.map(x=>x.str).join(" ")}if(mode==="txt")downloadFile(out,"converted.txt","text/plain");else if(mode==="doc")downloadFile("<html><meta charset='utf-8'><body><pre>"+safe(out)+"</pre>\\n","converted.doc","application/msword");else downloadFile(out.split(/\\n+/).filter(Boolean).map(x=>'"'+x.replace(/"/g,'""')+'"').join("\\n"),"converted.csv","text/csv");$("fileConvertStatus").textContent="Conversion complete. Scanned image PDFs need OCR and may not yield text."}catch(e){$("fileConvertStatus").textContent="Unable to read this PDF."}}
 function readAsData(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)})}
@@ -545,86 +576,7 @@ footer{margin-top:auto}
 .page-ad-slot{display:flex!important;min-height:100px!important;width:min(1120px,calc(100% - 36px));margin:18px auto!important;border:1px dashed #e7c9d6;border-radius:15px;background:#fffafd;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#9a8791;text-align:center}
 @media(max-width:760px){.sj-dynamic-entry .sj-fields{grid-template-columns:1fr}.page-ad-slot{width:calc(100% - 32px);min-height:84px!important;margin:14px auto!important}}
 </style>
-<script id="salma-tools-independent-repair">
-(function(){
- 'use strict';
- var $=function(id){return document.getElementById(id)};
- var cv=document.getElementById('cvView');
- if(cv){
-  var exp=[],edu=[],skills=[],style='standard',photo='';
-  function field(label,key,value,kind){
-   var wrap=document.createElement('div'),lab=document.createElement('label'),input;
-   lab.textContent=label;input=(kind==='textarea'?document.createElement('textarea'):document.createElement('input'));
-   input.className='field';input.dataset.key=key;input.value=value||'';if(kind&&kind!=='textarea')input.type=kind;
-   wrap.append(lab,input);return wrap;
-  }
-  function renderList(type){
-   var arr=type==='experience'?exp:edu,host=$(type==='experience'?'cvExperienceList':'cvEducationList');
-   if(!host)return;host.innerHTML='';
-   arr.forEach(function(item,i){
-    var card=document.createElement('div');card.className='sj-dynamic-entry';card.dataset.sjType=type;card.dataset.sjIndex=i;
-    var heading=document.createElement('strong');heading.textContent=(type==='experience'?'Experience ':'Education ')+(i+1);card.append(heading);
-    var grid=document.createElement('div');grid.className='sj-fields';
-    if(type==='experience'){grid.append(field('Job title','title',item.title),field('Company','company',item.company),field('Location','location',item.location),field('Start date','start',item.start,'month'),field('End date','end',item.end,'month'),field('Achievements / description','description',item.description,'textarea'))}
-    else{grid.append(field('Degree / qualification','degree',item.degree),field('School / institution','school',item.school),field('Location','location',item.location),field('Start date','start',item.start,'month'),field('End date','end',item.end,'month'),field('Details','description',item.description,'textarea'))}
-    card.append(grid);var remove=document.createElement('button');remove.type='button';remove.className='btn ghost sj-remove';remove.textContent='Remove';remove.addEventListener('click',function(){arr.splice(i,1);renderList(type)});card.append(remove);
-    card.addEventListener('input',function(e){var k=e.target.dataset.key;if(k)item[k]=e.target.value});host.append(card);
-   });
-  }
-  var addExp=$('addExperience'),addEdu=$('addEducation'),addSkill=$('addSkill');
-  if(addExp)addExp.onclick=function(){exp.push({});renderList('experience')};
-  if(addEdu)addEdu.onclick=function(){edu.push({});renderList('education')};
-  if(addSkill)addSkill.onclick=function(){var input=$('cvSkillInput'),v=input&&input.value.trim();if(!v)return;if(!skills.includes(v))skills.push(v);input.value='';renderSkills()};
-  function renderSkills(){var host=$('cvSkillTags');if(!host)return;host.innerHTML='';skills.forEach(function(v,i){var chip=document.createElement('span');chip.className='sj-skill-chip';chip.append(document.createTextNode(v));var b=document.createElement('button');b.type='button';b.textContent='×';b.addEventListener('click',function(){skills.splice(i,1);renderSkills()});chip.append(b);host.append(chip)})}
-  var skillInput=$('cvSkillInput');if(skillInput)skillInput.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(addSkill)addSkill.click()}};
-  document.querySelectorAll('[data-cv-style]').forEach(function(b){b.onclick=function(){style=b.dataset.cvStyle;document.querySelectorAll('[data-cv-style]').forEach(function(x){x.classList.toggle('selected',x===b)});var photoInput=$('cvPhoto');if(photoInput)photoInput.disabled=style==='ats';var card=cv.querySelector('.cv-builder-card');if(card)card.dataset.cvStyle=style;var status=cv.querySelector('.cv-style-status');if(!status){status=document.createElement('p');status.className='cv-style-status sub';var grid=cv.querySelector('.cv-choice-grid');if(grid)grid.after(status)}if(status)status.textContent=style==='ats'?'ATS format selected: clean, single-column, text-first CV.':'Standard format selected: elegant layout with optional profile photo.';}});
-  if($('cvPhoto'))$('cvPhoto').onchange=function(e){var f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>2*1024*1024){alert('Image must be under 2 MB');e.target.value='';return}var reader=new FileReader();reader.onload=function(){photo=reader.result;var img=$('cvPhotoPreview');if(img){img.src=photo;img.classList.remove('hidden')}};reader.readAsDataURL(f)};
-  if($('cvPhotoRemove'))$('cvPhotoRemove').onclick=function(){photo='';if($('cvPhoto'))$('cvPhoto').value='';if($('cvPhotoPreview'))$('cvPhotoPreview').classList.add('hidden')};
-  function text(id){return $(id)?$(id).value.trim():''}
-  function preview(){
-   var blocks=[];
-   function section(name,content){if(content)blocks.push('<section><h2>'+name+'</h2>'+content+'</section>')}
-   section('Professional summary','<p>'+text('cvSummary')+'</p>');
-   section('Work experience',exp.map(function(x){return '<h3>'+[x.title,x.company].filter(Boolean).join(' — ')+'</h3><p>'+[x.location,x.start,x.end].filter(Boolean).join(' · ')+'</p><p>'+x.description+'</p>'}).join(''));
-   section('Education',edu.map(function(x){return '<h3>'+[x.degree,x.school].filter(Boolean).join(' — ')+'</h3><p>'+[x.location,x.start,x.end].filter(Boolean).join(' · ')+'</p><p>'+x.description+'</p>'}).join(''));
-   section('Skills','<p>'+skills.join(' · ')+'</p>');section('Languages','<p>'+text('cvLanguages')+'</p>');section('Certificates','<p>'+text('cvCertifications')+'</p>');
-   var esc=function(v){return String(v||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-   var html='<article class="cv-sheet '+(style==='ats'?'ats-cv':'standard-cv')+'"><header><h1>'+esc(text('cvName')||'Your Name')+'</h1><h3>'+esc(text('cvProfessionalTitle'))+'</h3><p>'+['cvEmail','cvPhone','cvCity','cvLinkedin'].map(text).filter(Boolean).map(esc).join(' · ')+'</p>'+(style==='standard'&&photo?'<img src="'+photo+'" style="max-width:110px;border-radius:50%">':'')+'</header>'+blocks.join('')+'</article>';
-   var host=$('cvPreviewArea');if(host)host.innerHTML=html;
-  }
-  if($('cvPreview'))$('cvPreview').onclick=preview;
-  if($('cvPrint'))$('cvPrint').onclick=function(){preview();window.print()};
-  var atsButton=$('runAtsCheck');if(atsButton)atsButton.onclick=function(){
-   var job=text('cvTargetJob').toLowerCase(),content=[text('cvName'),text('cvProfessionalTitle'),text('cvSummary'),text('cvLanguages'),text('cvCertifications')].concat(skills);
-   exp.concat(edu).forEach(function(x){content.push.apply(content,Object.values(x))});
-   var cvText=content.join(' ').toLowerCase(),words=[...new Set(job.replace(/[^a-z0-9+#. ]/gi,' ').split(/s+/).filter(function(w){return w.length>2}))];
-   var matched=words.filter(function(w){return cvText.includes(w)}),missing=words.filter(function(w){return !cvText.includes(w)}),score=words.length?Math.round(matched.length/words.length*100):0;
-   var out=$('atsOutput');if(out)out.innerHTML=job?'<strong>'+score+'/100 keyword match</strong><p>Matched: '+matched.slice(0,30).join(', ')+'</p><p>Missing: '+missing.slice(0,30).join(', ')+'</p><small>Indicative only. Add missing skills only when they accurately describe your experience.</small>':'Paste a job description first.';
-  };
- }
- // Converter tabs are handled independently of the main page script.
- var tabButtons=[...document.querySelectorAll('[data-converter-tab]')],panes=[...document.querySelectorAll('[data-converter-pane]')];
- function activateTab(name){tabButtons.forEach(function(b){var on=b.dataset.converterTab===name;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false')});panes.forEach(function(p){p.classList.toggle('active',p.dataset.converterPane===name);p.style.display=p.dataset.converterPane===name?'block':'none'})}
- tabButtons.forEach(function(b){b.type='button';b.addEventListener('click',function(e){e.preventDefault();activateTab(b.dataset.converterTab)})});
- if(tabButtons.length){var active=tabButtons.find(function(b){return b.classList.contains('active')})||tabButtons[0];activateTab(active.dataset.converterTab)}
- var categories=$('unitCategory'),unitValue=$('unitValue'),from=$('unitFrom'),to=$('unitTo'),unitResult=$('unitResult'),unitFormula=$('unitFormula');
- var units={mass:{kg:1,g:.001,mg:.000001,tonne:1000,lb:.45359237,oz:.028349523125},length:{m:1,km:1000,cm:.01,mm:.001,inch:.0254,ft:.3048,mile:1609.344},area:{m2:1,km2:1e6,cm2:.0001,hectare:10000,acre:4046.8564224},volume:{L:1,mL:.001,m3:1000,US_gallon:3.785411784},speed:{m_s:1,km_h:1/3.6,mile_h:.44704},time:{second:1,minute:60,hour:3600,day:86400},data:{bit:1,byte:8,KB:8000,MB:8e6,GB:8e9},pressure:{Pa:1,kPa:1000,bar:1e5,psi:6894.757},power:{W:1,kW:1000,MW:1e6},energy:{J:1,kJ:1000,cal:4.184,kcal:4184,Wh:3600,kWh:3600000}};
- function updateUnitOptions(){if(!categories||!from||!to)return;var cat=categories.value,keys=cat==='temperature'?['C','F','K']:Object.keys(units[cat]||units.mass);[from,to].forEach(function(sel,i){var old=sel.value;sel.innerHTML=keys.map(function(k){return '<option value="'+k+'">'+k+'</option>'}).join('');if(keys.includes(old))sel.value=old;else sel.value=keys[Math.min(i,keys.length-1)]});calculateUnits()}
- function calculateUnits(){if(!categories||!unitValue||!from||!to||!unitResult)return;var cat=categories.value,v=Number(unitValue.value)||0,f=from.value,t=to.value,n;if(cat==='temperature'){var c=f==='C'?v:f==='F'?(v-32)*5/9:v-273.15;n=t==='C'?c:t==='F'?c*9/5+32:c+273.15}else n=v*(units[cat]||units.mass)[f]/(units[cat]||units.mass)[t];unitResult.textContent=Number(n.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:8})+' '+t;if(unitFormula)unitFormula.textContent=v+' '+f+' = '+n+' '+t}
- if(categories){categories.onchange=updateUnitOptions;updateUnitOptions()}[unitValue,from,to].forEach(function(el){if(el)el.addEventListener('input',calculateUnits)});
- var amount=$('currencyAmount'),selFrom=$('currencyFrom'),selTo=$('currencyTo'),result=$('currencyResult'),label=$('currencyResultLabel'),meta=$('currencyRateMeta');
- var currencyList={EUR:'Euro',USD:'US Dollar',MAD:'Moroccan Dirham',GBP:'Pound Sterling',CAD:'Canadian Dollar',AUD:'Australian Dollar',CHF:'Swiss Franc',JPY:'Japanese Yen',AED:'UAE Dirham',SAR:'Saudi Riyal',QAR:'Qatari Riyal',TRY:'Turkish Lira',INR:'Indian Rupee',CNY:'Chinese Yuan',NZD:'New Zealand Dollar',SEK:'Swedish Krona',NOK:'Norwegian Krone',DKK:'Danish Krone',ZAR:'South African Rand'};
- async function currencyConvert(){if(!amount||!selFrom||!selTo||!result)return;var n=Number(amount.value)||0,f=selFrom.value,t=selTo.value;if(!f||!t)return;if(f===t){result.textContent=n+' '+t;if(meta)meta.textContent='Same currency';return}result.textContent='Loading…';try{var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},9000);var response=await fetch('https://api.frankfurter.dev/v1/latest?base='+encodeURIComponent(f)+'&symbols='+encodeURIComponent(t),{signal:controller.signal});clearTimeout(timer);if(!response.ok)throw Error('Rates unavailable');var data=await response.json(),rate=data.rates&&data.rates[t];if(!rate)throw Error('Currency pair unavailable');if(label)label.textContent=n+' '+f+' =';result.textContent=(n*rate).toLocaleString(undefined,{maximumFractionDigits:4})+' '+t;if(meta)meta.textContent='1 '+f+' = '+rate+' '+t+' · Reference date '+data.date}catch(err){result.textContent='Rates temporarily unavailable';if(meta)meta.textContent='Check your connection or try another currency pair. No estimated rate is shown.'}}
- if(selFrom&&selTo){var options=Object.keys(currencyList).map(function(k){return '<option value="'+k+'">'+k+' — '+currencyList[k]+'</option>'}).join('');selFrom.innerHTML=options;selTo.innerHTML=options;selFrom.value='EUR';selTo.value='MAD';}
- if($('convertCurrency'))$('convertCurrency').onclick=currencyConvert;if($('refreshCurrency'))$('refreshCurrency').onclick=currencyConvert;if(amount)amount.oninput=currencyConvert;if(selFrom)selFrom.onchange=currencyConvert;if(selTo)selTo.onchange=currencyConvert;
- if($('swapCurrencies'))$('swapCurrencies').onclick=function(){var v=selFrom.value;selFrom.value=selTo.value;selTo.value=v;currencyConvert()};
- if(amount&&selFrom&&selTo)currencyConvert();
- var pdfInput=$('pdfInput'),pdfOutput=$('pdfOutput'),toPdfInput=$('toPdfInput'),status=$('fileConvertStatus');
- function download(data,name,type){var url=URL.createObjectURL(new Blob([data],{type:type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(url)},1500)}
- if($('convertPdfOut'))$('convertPdfOut').onclick=async function(){var f=pdfInput&&pdfInput.files[0];if(!f){if(status)status.textContent='Select a PDF first.';return}if(!window.pdfjsLib){if(status)status.textContent='PDF reader is unavailable. Refresh and retry.';return}try{var pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,mode=pdfOutput.value,out='';if(mode==='png'){for(var p=1;p<=pdf.numPages;p++){var pg=await pdf.getPage(p),vp=pg.getViewport({scale:1.5}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await pg.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;var link=document.createElement('a');link.href=canvas.toDataURL('image/png');link.download='page-'+p+'.png';link.click()}if(status)status.textContent='Exported '+pdf.numPages+' page images.';return}for(var i=1;i<=pdf.numPages;i++){var page=await pdf.getPage(i),content=await page.getTextContent();out+='\\n\\n--- Page '+i+' ---\\n'+content.items.map(function(x){return x.str}).join(' ')}if(mode==='csv')out=out.split(/\\n+/).filter(Boolean).map(function(line){return '"'+line.replace(/"/g,'""')+'"'}).join('\\n');download(out,mode==='txt'?'converted.txt':mode==='doc'?'converted.doc':'converted.csv',mode==='txt'?'text/plain':mode==='doc'?'application/msword':'text/csv');if(status)status.textContent='Conversion complete. Scanned PDFs may require OCR.'}catch(e){if(status)status.textContent='Unable to read this PDF.'}};
- if($('convertToPdf'))$('convertToPdf').onclick=async function(){var files=toPdfInput&&toPdfInput.files;if(!files||!files.length){if(status)status.textContent='Choose a file first.';return}if(!window.jspdf||!window.jspdf.jsPDF){if(status)status.textContent='PDF writer is unavailable. Refresh and retry.';return}try{var doc=new window.jspdf.jsPDF(),f=files[0],txt='';if(/\.txt$/i.test(f.name)||f.type==='text/plain')txt=await f.text();else if(/\.html?$/i.test(f.name))txt=(await f.text()).replace(/<[^>]*>/g,' ');else if(/\.docx$/i.test(f.name)&&window.mammoth){var ab=await f.arrayBuffer(),res=await window.mammoth.extractRawText({arrayBuffer:ab});txt=res.value}else if(f.type==='image/png'||f.type==='image/jpeg'){var data=await new Promise(function(resolve,reject){var rd=new FileReader();rd.onload=function(){resolve(rd.result)};rd.onerror=reject;rd.readAsDataURL(f)});doc.addImage(data,f.type==='image/png'?'PNG':'JPEG',10,10,190,130);doc.save('converted-document.pdf');if(status)status.textContent='PDF created.';return}else throw Error('Supported inputs: TXT, HTML, DOCX, JPG and PNG.');var lines=doc.splitTextToSize(txt,180);var y=12;lines.forEach(function(line){if(y>280){doc.addPage();y=12}doc.text(line,12,y);y+=7});doc.save('converted-document.pdf');if(status)status.textContent='PDF created. Complex formatting may not be preserved.'}catch(e){if(status)status.textContent=e.message||'Conversion failed.'}};
-})();
-</script></body></html>`;
+</body></html>`;
 
 export default {
   async fetch(request, env) {
