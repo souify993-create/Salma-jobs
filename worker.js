@@ -486,9 +486,13 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
   el.append(label,note);el.setAttribute('aria-label','Advertisement space');return el;
  }
  targets.forEach(function(page){
-  var wrap=page.querySelector(':scope > .wrap');
-  if(!page.querySelector(':scope > .page-ad-top'))page.insertBefore(makeSlot('top'),wrap||page.firstChild);
-  if(!page.querySelector(':scope > .page-ad-bottom'))page.appendChild(makeSlot('bottom'));
+  var all=Array.from(page.querySelectorAll('.ad-slot'));
+  var top=all.filter(function(el){return el.classList.contains('page-ad-top')||el.classList.contains('jobs-top-ad')});
+  var bottom=all.filter(function(el){return el.classList.contains('page-ad-bottom')||el.classList.contains('jobs-bottom-ad')});
+  if(!top.length){var wrap=page.querySelector(':scope > .wrap');var t=makeSlot('top');page.insertBefore(t,wrap||page.firstChild);top=[t]}
+  if(!bottom.length){var b=makeSlot('bottom');page.appendChild(b);bottom=[b]}
+  top[0].classList.add('page-ad-top');bottom[0].classList.add('page-ad-bottom');
+  top.slice(1).concat(bottom.slice(1)).forEach(function(el){el.remove()});
  });
  var build=document.getElementById('buildAiPrompt'),copy=document.getElementById('copyAiPrompt'),output=document.getElementById('aiPromptOutput'),status=document.getElementById('aiPromptStatus');
  if(build&&output)build.addEventListener('click',function(){
