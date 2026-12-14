@@ -272,7 +272,7 @@ function setLang(v){
 }
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function local(obj){return obj?.[lang]||obj?.en||Object.values(obj||{})[0]||""}
-function jobDetailUrl(job){const title=job?.title?.en||job?.title?.fr||job?.title?.ar||"job-opportunity";const slug=String(title).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,72)||"job-opportunity";return "/jobs/"+slug+"-"+encodeURIComponent(String(job.id))+"/"}
+function jobDetailUrl(job){const title=job?.title?.en||job?.title?.fr||job?.title?.ar||"job-opportunity";const slug=String(title).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,72)||"job-opportunity";return "/jobs/"+slug+"-"+encodeURIComponent(String(job.id))+"/"}
 function show(view,updateHistory=true){
  if(view==="tools")view="home";
  const allowed=["home","cv","currency","salary","living","articles","ai-tools","visas","about","admin"];
