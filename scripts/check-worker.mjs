@@ -133,6 +133,11 @@ try {
   assert.equal(detailResponse.status, 200, "published job detail should render");
   const detail = await detailResponse.text();
   assert.ok(detail.includes("<h1>Customer Service Representative</h1>"), "job page should contain the real job title");
+  assert.equal((detail.match(/class="job-page-ad-slot job-page-ad-(?:top|bottom)"/g) || []).length, 2, "every job detail page should contain exactly two ad slots");
+  assert.ok(detail.includes('job-page-ad-top') && detail.includes('job-page-ad-bottom'), "job detail page should place one ad above and one below the content");
+  assert.ok(detail.includes("442c0b2361fe66ad4996cc97f31dec5c") && detail.includes("b037ad164ebe34a328d915ae39b9bea0"), "job detail ads should use the current Adsterra mobile and desktop units");
+  assert.ok(detail.includes("data-cfasync") && detail.includes("window.atOptions"), "job detail ads should use the current Adsterra anti-adblock-compatible loader");
+
   assert.ok(detail.includes("Help customers by phone and email."), "job page should contain the job description");
   assert.ok(detail.includes('<link rel="canonical" href="https://salma-jobs.idhemzirah.workers.dev' + detailPath + '">'), "job page should have a canonical URL");
   const jobLdMatch = detail.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
