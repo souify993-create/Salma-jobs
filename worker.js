@@ -776,6 +776,7 @@ function jobPostingSchema(job,canonical) {
  const types={full_time:"FULL_TIME",part_time:"PART_TIME",contract:"CONTRACTOR",temporary:"TEMPORARY",internship:"INTERN"},employmentType=types[String(job.employment_type||"").toLowerCase()];if(employmentType)data.employmentType=employmentType;
  return data;
 }
+// Published job detail pages carry one top and one bottom Adsterra placement.
 function renderJobSeoPage(job) {
  const title=seoText(job.title).trim()||"Job opportunity",description=seoText(job.description).trim(),path=publicJobPath(job),canonical=SEO_ORIGIN+path;
  const paragraphs=description.split(/\r?\n{2,}/).map(part=>'<p>'+seoEscape(part).replace(/\r?\n/g,"<br>")+'</p>').join("");
