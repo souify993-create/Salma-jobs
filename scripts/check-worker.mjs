@@ -62,10 +62,6 @@ assert.equal(robotsResponse.status, 200, "robots.txt should be served");
 const robots = await robotsResponse.text();
 assert.ok(robots.includes("Sitemap: https://salma-jobs.idhemzirah.workers.dev/sitemap.xml"), "robots.txt should point to the sitemap");
 assert.ok(robots.includes("\nAllow: /"), "robots.txt should contain a crawl allow rule");
-const sitemapResponse = await worker.fetch(request("/sitemap.xml"), { SUPABASE_ANON_KEY: "ci-placeholder" });
-assert.equal(sitemapResponse.status, 200, "sitemap.xml should be served");
-const sitemap = await sitemapResponse.text();
-assert.ok(sitemap.includes("<loc>https://salma-jobs.idhemzirah.workers.dev/</loc>"), "sitemap should contain the canonical homepage");
 assert.ok(html.includes('<link rel="canonical" href="https://salma-jobs.idhemzirah.workers.dev/">'), "homepage should declare a canonical URL");
 assert.ok(html.includes('<meta name="robots" content="index,follow'), "homepage should allow indexing");
 assert.ok(html.includes('"@type":"WebSite"') && html.includes('"name":"Salma Jobs"'), "homepage should include Salma Jobs structured data");
@@ -127,6 +123,7 @@ try {
   assert.equal(sitemapResponse.status, 200, "dynamic sitemap should render");
   assert.match(sitemapResponse.headers.get("content-type") || "", /application\/xml/, "sitemap should be XML");
   const dynamicSitemap = await sitemapResponse.text();
+  assert.ok(dynamicSitemap.includes("<loc>https://salma-jobs.idhemzirah.workers.dev/</loc>"), "sitemap should contain the canonical homepage");
   assert.ok(dynamicSitemap.includes("https://salma-jobs.idhemzirah.workers.dev/cv-maker/"), "sitemap should include CV page");
   assert.ok(dynamicSitemap.includes("https://salma-jobs.idhemzirah.workers.dev/pdf-converter/"), "sitemap should include PDF page");
   assert.ok(dynamicSitemap.includes("https://salma-jobs.idhemzirah.workers.dev/jobs/customer-service-representative-123e4567-e89b-12d3-a456-426614174000/"), "sitemap should include a published job detail URL");
