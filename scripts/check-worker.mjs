@@ -73,3 +73,81 @@ const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<
 assert.ok(jsonLdMatch, "structured data script should exist");
 const structuredData = JSON.parse(jsonLdMatch[1]);
 assert.equal(structuredData.name, "Salma Jobs", "structured data should identify the site");
+
+
+// SEO landing pages must be independently crawlable, canonical and useful.
+for (const [path, heading, canonical] of [
+  ["/cv-maker/", "Free CV Maker and Resume Builder", "https://salma-jobs.idhemzirah.workers.dev/cv-maker/"],
+  ["/pdf-converter/", "Free PDF and Document Converter", "https://salma-jobs.idhemzirah.workers.dev/pdf-converter/"],
+  ["/cost-of-living/", "Cost of Living Calculator: Compare Two Cities", "https://salma-jobs.idhemzirah.workers.dev/cost-of-living/"],
+  ["/converters/", "Free Currency and Unit Converters", "https://salma-jobs.idhemzirah.workers.dev/converters/"]
+]) {
+  const response = await worker.fetch(request(path), { SUPABASE_ANON_KEY: "ci-placeholder" });
+  assert.equal(response.status, 200, path + " should render");
+  const page = await response.text();
+  assert.ok(page.includes("<h1>" + heading + "</h1>"), path + " should contain its own visible heading");
+  assert.ok(page.includes('<link rel="canonical" href="' + canonical + '">'), path + " should declare its own canonical URL");
+  assert.ok(page.includes('name="description"'), path + " should include a description");
+  assert.ok(page.includes('"@type":"WebPage"'), path + " should include WebPage structured data");
+  assert.ok(!page.includes('name="robots" content="noindex'), path + " should be indexable");
+}
+assert.ok(html.includes('href="/cv-maker/"') && html.includes('href="/pdf-converter/"') && html.includes('href="/cost-of-living/"') && html.includes('href="/converters/"'), "homepage should link to all SEO landing pages");
+assert.ok(html.includes("function jobDetailUrl(job)") && html.includes("jobDetailUrl(j)"), "job cards should link to independent job detail URLs");
+assert.ok(html.includes('requestedTool=new URLSearchParams(location.search).get("tool")'), "converter landing page deep links should select the requested tool tab");
+
+// Mock the public Supabase read path to validate dynamic job pages and sitemap without touching live data.
+const mockJob = {
+  id: "123e4567-e89b-12d3-a456-426614174000",
+  title: { en: "Customer Service Representative", fr: "Conseiller clientèle", ar: "ممثل خدمة العملاء" },
+  description: { en: "Help customers by phone and email.\n\nCommunicate clearly and resolve service questions.", fr: "Aider les clients.", ar: "مساعدة العملاء." },
+  employer_name: "Example Employer",
+  location: "Casablanca",
+  country: "Morocco",
+  category: "Customer Service",
+  employment_type: "full_time",
+  work_mode: "onsite",
+  salary_text: null,
+  application_email: "apply@example.com",
+  created_at: "2026-12-01T10:00:00.000Z",
+  updated_at: "2026-12-02T10:00:00.000Z",
+  expires_at: null,
+  status: "published"
+};
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (input) => {
+  const url = new URL(typeof input === "string" ? input : input.url);
+  assert.ok(url.pathname === "/rest/v1/jobs", "SEO reads should use the existing jobs table only");
+  if (url.searchParams.get("id") === "eq.aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa") {
+    return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+  }
+  return new Response(JSON.stringify([mockJob]), { status: 200, headers: { "content-type": "application/json" } });
+};
+try {
+  const sitemapResponse = await worker.fetch(request("/sitemap.xml"), { SUPABASE_ANON_KEY: "ci-placeholder" });
+  assert.equal(sitemapResponse.status, 200, "dynamic sitemap should render");
+  assert.match(sitemapResponse.headers.get("content-type") || "", /application\/xml/, "sitemap should be XML");
+  const dynamicSitemap = await sitemapResponse.text();
+  assert.ok(dynamicSitemap.includes("https://salma-jobs.idhemzirah.workers.dev/cv-maker/"), "sitemap should include CV page");
+  assert.ok(dynamicSitemap.includes("https://salma-jobs.idhemzirah.workers.dev/pdf-converter/"), "sitemap should include PDF page");
+  assert.ok(dynamicSitemap.includes("https://salma-jobs.idhemzirah.workers.dev/jobs/customer-service-representative-123e4567-e89b-12d3-a456-426614174000/"), "sitemap should include a published job detail URL");
+
+  const detailPath = "/jobs/customer-service-representative-123e4567-e89b-12d3-a456-426614174000/";
+  const detailResponse = await worker.fetch(request(detailPath), { SUPABASE_ANON_KEY: "ci-placeholder" });
+  assert.equal(detailResponse.status, 200, "published job detail should render");
+  const detail = await detailResponse.text();
+  assert.ok(detail.includes("<h1>Customer Service Representative</h1>"), "job page should contain the real job title");
+  assert.ok(detail.includes("Help customers by phone and email."), "job page should contain the job description");
+  assert.ok(detail.includes('<link rel="canonical" href="https://salma-jobs.idhemzirah.workers.dev' + detailPath + '">'), "job page should have a canonical URL");
+  const jobLdMatch = detail.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(jobLdMatch, "eligible job should include JobPosting structured data");
+  const jobLd = JSON.parse(jobLdMatch[1]);
+  assert.equal(jobLd["@type"], "JobPosting", "job structured data should use JobPosting");
+  assert.equal(jobLd.title, mockJob.title.en, "JobPosting title should match visible title");
+  assert.equal(jobLd.hiringOrganization.name, mockJob.employer_name, "JobPosting employer should match visible employer");
+
+  const missingResponse = await worker.fetch(request("/jobs/missing-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/"), { SUPABASE_ANON_KEY: "ci-placeholder" });
+  assert.equal(missingResponse.status, 404, "missing or unpublished jobs should return 404");
+  assert.match(await missingResponse.text(), /noindex,follow/, "missing job page should not be indexed");
+} finally {
+  globalThis.fetch = originalFetch;
+}
